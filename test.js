@@ -36,4 +36,63 @@ for(let [rate,feedback] of [[2,false],[6,false],[6,true]])test('FIFO '+rate+' fe
  let s=a.events.at(-1).state
  console.log('  arrivals, done, waiting, dropped, Mbps',s.count,s.done,s.q.length,s.lost,3*s.rate)
  assert.equal(s.rate,feedback?3:rate);assert.equal(s.lost>0,rate===6&&!feedback)})
+
+test('prefix /24 to /23',()=>assert.throws(()=>divide('192.168.1.0',24,23),e=>e.key==='q'))
+test('C → D → C learning and isolated tables',()=>{
+ const c=end(2,{target:1}),d=end(2,{...c,target:2})
+ assert.equal(Object.keys(c.cache.A).length,1)
+ assert.equal(Object.keys(d.cache.A).length,2)
+ assert.equal(Object.keys(d.table).length,3)
+ assert.equal(end(2,{...d,target:1}).requests,0)
+ assert.equal(end(2,{...d,target:1,cache:{}}).requests,1)
+ const flood=simulate(2,{...d,target:1,table:{}}).events
+ assert.ok(flood.some(e=>e.type==='IPv4'&&e.state.flood))
+ assert.equal(flood.at(-1).state.requests,0)
+})
+test('complete reassembly header restored',()=>{
+ for(const order of [0,1]){
+ const s=end(4,{...frag,order})
+ assert.equal(s.w[1],4000);assert.equal(s.w[2],100);assert.equal(s.w[3],0)
+ assert.equal(s.part,null);assert.equal(sum(s.w),65535)
+ }
+})
+test('missing fragment timeout',()=>{
+ const events=simulate(4,{...frag,loss:2}).events
+ assert.deepEqual(events.at(-2).state.buf,[1,3])
+ assert.deepEqual(events.at(-1).state.buf,[])
+ assert.equal(events.at(-1).state.w,null)
+})
+test('ICMP errors reference an original header and reach A',()=>{
+ for(const mode of [1,2,3,4]){
+ const s=end(5,{mode,m2:1500})
+ assert.ok(s.failure&&s.received)
+ assert.equal(s.dst,base.src)
+ assert.equal(sum(s.ref.slice(0,10)),65535)
+ if(mode===4)assert.equal(s.icmp[3],1500)
+ }
+})
+test('poison reverse, route changes and two convergence points',()=>{
+ const e=simulate(6,{mode:1,limit:8}).events
+ assert.deepEqual(e.filter(x=>x.state.kind==='stable').map(x=>x.state.r.R1[0]),[2,3])
+ assert.deepEqual(e.find(x=>x.state.kind==='apply'&&x.state.down).state.changed,['R1'])
+ for(const x of e.filter(x=>x.state.kind==='ad'&&x.state.poison)){
+ assert.equal(x.state.metric,16);assert.equal(x.state.r[x.from][1],x.to)
+ }
+})
+const fifo={cap:20,out:10,rate:6,ms:100}
+test('sampled FIFO keeps first backlog and empty batch has no packet',()=>{
+ const e=simulate(7,{...fifo,rate:2,ms:8}).events
+ assert.deepEqual(e[0].state.q,[2,3]);assert.equal(e.at(-1).packet,null)
+ assert.equal(e.at(-1).state.done,6)
+})
+test('first full queue and exact feedback timing',()=>{
+ const over=simulate(7,fifo).events
+ assert.equal(over.find(e=>e.state.kind==='full').state.batch.find(p=>p.drop).id,45)
+ const fb=simulate(7,{...fifo,feedback:true}).events
+ assert.equal(fb.filter(e=>e.state.kind==='signal').length,1)
+ const cut=fb.find(e=>e.state.kind==='cut').state
+ assert.equal(cut.simTime,15);assert.equal(cut.rate,3)
+ assert.ok(Math.abs(cut.signal-40/3)<1e-7)
+ assert.deepEqual([over.at(-1).state.lost,fb.at(-1).state.q.length],[81,6])
+})
 console.log(cases+' tests passed')

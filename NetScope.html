@@ -1,15 +1,77 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetScope · 网络层仿真实验室</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#182947;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--blue:#255dec;--line:#e0e6f0;--side:218px}aside{position:fixed;inset:0 auto 0 0;background:#101e37;width:var(--side);color:#fff;padding:22px 13px;overflow:auto;display:flex;flex-direction:column}.brand,header,.controls,h2,#action{display:flex;align-items:center;gap:10px}.brand{font:bold 23px Arial;letter-spacing:-.8px;padding-left:11px}small,footer{font-size:12px;letter-spacing:1px;color:#92a6c6;margin:34px 12px 13px}footer{margin-top:auto;padding-top:20px;color:#8adac6}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #d4ddeb;border-radius:7px;padding:6px 11px;min-width:0}button,select,summary,input[type=checkbox]{cursor:pointer}button:hover:not(:disabled){border-color:#82a5ff;color:var(--blue);background:#f1f6ff}button:disabled{opacity:.42;cursor:default}nav button{display:flex;align-items:center;background:none;color:#c6d2e7;width:100%;font-size:13px;border:0;padding:14px 8px;text-align:left;gap:9px;margin-bottom:5px}nav b{font:12px Consolas;color:#96b1df}nav .active,#play{background:var(--blue);color:white}nav .active b{color:white}main{margin-left:var(--side);padding:18px 24px}header{justify-content:space-between;margin:0 0 15px}h1{font-size:21px;margin:0}h1 b,#status,.tag{font:600 12px 'Segoe UI';background:#e2ebff;color:#245bdf;padding:5px 9px;border-radius:5px;vertical-align:middle;margin-right:10px}#status{background:#e0f5ef;color:#087d66}section,details{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 4px #26385a04;overflow:hidden}details{padding:12px 17px;margin-bottom:14px}summary,h2{font-weight:650;font-size:14px}#note,#logic,label,p{font-size:12px;color:#607493;font-weight:400}#note{margin-left:16px}#logic{margin:6px 0;color:#42649c;display:flex;flex-wrap:wrap;gap:6px 15px}form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px}input,select,textarea{padding:5px 7px;font-size:13px;color:#162945}input{width:78px}input[type=text]{width:132px}input[type=checkbox]{width:18px;height:24px;accent-color:var(--blue)}#routes{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%}#routes input[type=text]{width:152px}#routes button{padding:3px 6px}#err{color:#c23833;font-size:13px}.bad{outline:2px solid #dc655b}
 #canvas{height:208px;position:relative;background:radial-gradient(#d9e2f1 .95px,transparent 1px) 0 0/16px 16px,#f9fbff;overflow:hidden}#canvas>svg{position:absolute;width:100%;height:100%}.device,#packet{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;display:grid;justify-items:center;line-height:1.2;font-weight:600}.device svg{width:78px;height:60px;filter:drop-shadow(0 5px 3px #1b3a6d1a)}.device.hot{color:var(--blue)}.device.hot svg{filter:drop-shadow(0 0 7px #79adff)}#packet{padding:6px 9px;color:white;background:#255dec;box-shadow:0 3px 10px #124ede44;font:600 12px Consolas;z-index:2;white-space:nowrap}#packet[data-type=ARP]{background:#ac5909}#packet[data-type=ICMP]{background:#8845b9}#packet[data-type=RIP]{background:#008772}
-#action{background:#eef4ff;color:#204992;padding:9px 18px;font-size:13px}#action b{font:600 12px Consolas}.controls{padding:12px 16px;flex-wrap:wrap}#play{min-width:96px;border-color:var(--blue)}progress{flex:1;min-width:50px;width:80px;accent-color:var(--blue);height:7px}code,td,.mono{font:13px/1.6 Consolas,monospace}.lower{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(264px,1fr);gap:14px;margin-top:14px}#data,#history,#drawer{padding:14px 16px;overflow:auto}h2{margin:0 0 12px;justify-content:space-between}h2 button{font-size:12px;padding:3px 8px}#log{overflow:auto;max-height:315px}#log button{display:flex;text-align:left;font-size:12px;border:0;width:100%;gap:10px;padding:8px}#log code{color:#8191aa}.selected,tr:last-child.changed,.on{background:#e6efff;color:#184dcc}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:6px 9px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#536989;background:#f4f7fb}#drawer{position:fixed;right:12px;top:12px;bottom:12px;width:330px;z-index:4;box-shadow:0 8px 40px #18294726}body.open main{margin-right:340px}.bits{display:grid;grid-template-columns:repeat(32,1fr);gap:2px}.bits div{background:#f0f4fa;font-size:12px;padding:7px 0;text-align:center;border-radius:3px}.bits .on,.on{background:#dbe9ff;color:#184dcc;box-shadow:inset 0 0 0 1px #76a1ff}.bar{display:flex;gap:3px;margin:10px 0}.bar span{background:#dce9ff;color:#1f54b8;text-align:center;overflow:hidden;border-radius:4px;padding:5px 0}.bar .ok{background:#cceee5;color:#007861}.bar .lost{background:#ffdbdb;color:#b13232}.blocks{padding:30px 5%;text-align:center}.blocks .bar span{padding:20px 0}.blocks code{letter-spacing:2px;font-size:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 Consolas}p{margin:8px 0}.tiles{display:flex;flex-wrap:wrap;gap:6px}.tiles button{font:12px Consolas;padding:6px}body.open .lower{display:block}body.open #history{margin-top:10px}
+#action{background:#eef4ff;color:#204992;padding:9px 18px;font-size:13px}#action b{font:600 12px Consolas}.controls{padding:12px 16px;flex-wrap:wrap}#play{min-width:96px;border-color:var(--blue)}progress{flex:1;min-width:50px;width:80px;accent-color:var(--blue);height:7px}code,td,.mono{font:13px/1.6 Consolas,monospace}.lower{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(264px,1fr);gap:14px;margin-top:14px}#data,#history,#drawer{padding:14px 16px;overflow:auto}h2{margin:0 0 12px;justify-content:space-between}h2 button{font-size:12px;padding:3px 8px}#log{overflow:auto;max-height:315px}#log button{display:flex;text-align:left;font-size:12px;border:0;width:100%;gap:10px;padding:8px}#log code{color:#8191aa}.selected,tr.updated,.on{background:#e6efff;color:#184dcc}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:6px 9px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#536989;background:#f4f7fb}#drawer{position:fixed;right:12px;top:12px;bottom:12px;width:330px;z-index:4;box-shadow:0 8px 40px #18294726}body.open main{margin-right:340px}.bits{display:grid;grid-template-columns:repeat(32,1fr);gap:2px}.bits div{background:#f0f4fa;font-size:12px;padding:7px 0;text-align:center;border-radius:3px}.bits .on,.on{background:#dbe9ff;color:#184dcc;box-shadow:inset 0 0 0 1px #76a1ff}.bar{display:flex;gap:3px;margin:10px 0}.bar span{background:#dce9ff;color:#1f54b8;text-align:center;overflow:hidden;border-radius:4px;padding:5px 0}.bar .ok{background:#cceee5;color:#007861}.bar .lost{background:#ffdbdb;color:#b13232}.blocks{padding:30px 5%;text-align:center}.blocks .bar span{padding:20px 0}.blocks code{letter-spacing:2px;font-size:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 Consolas}p{margin:8px 0}.tiles{display:flex;flex-wrap:wrap;gap:6px}.tiles button{font:12px Consolas;padding:6px}body.open .lower{display:block}body.open #history{margin-top:10px}
 @media(max-width:1150px){body{--side:62px}nav button,.brand,small,footer{font-size:0;gap:0}.brand{padding:0}nav button{justify-content:center}main{padding:12px}.lower{grid-template-columns:minmax(0,1fr) 260px}}
 @media(max-width:900px){.lower{display:block}#history{margin-top:10px}.device svg{width:50px}.controls{gap:4px}body.open main{margin-right:0}#drawer{top:55%;width:95%}#canvas{min-width:550px}.scene{overflow:auto}}
 .copy{position:absolute;transform:translate(-50%,-50%);background:#ab5709;color:white;font:12px Consolas;padding:4px;z-index:1}#logic{gap:3px 10px}#logic [data-link]{background:#f0f5fc;padding:1px 6px;border-radius:4px}#logic .live[data-link]{color:#fff;background:#255dec}#logic .cut[data-link]{text-decoration:line-through;color:#b31a32}#packet,.copy{min-height:30px}.device:focus-visible,#packet:focus-visible{outline:3px solid #e5a43a}input:disabled,select:disabled{background:#f5f7fb}#packet:hover{color:#fff}#canvas .device:hover{background:#e6f0ff88}#data table{font-variant-numeric:tabular-nums}
+
+/* V1.1 topology and device internals */
+#canvas.topo{height:202px;min-width:670px}
+#canvas.multi{height:288px;min-width:775px}
+#canvas.lab7{height:318px}
+#canvas.lab6{height:320px}
+.scene{overflow-x:auto}
+#canvas .device{padding:3px;border:2px solid transparent;border-radius:13px;min-width:74px}
+.device b{padding:2px 7px;border-radius:5px}
+.device small{margin:2px 0 0;letter-spacing:0;font:600 12px "Segoe UI";color:#294365;background:#fff;white-space:nowrap}
+#canvas.lab7 .device svg{height:49px}
+#canvas .device.hot{background:#e6f0ff;border-color:#437aff;box-shadow:0 0 0 5px #2563eb19}
+.device.hot b,.device.pass b,.device.drop b,.device.error b{background:#265dec;color:#fff}
+#canvas .device.pass{border-color:#009575;box-shadow:0 0 0 6px #00ad7820}
+.device.pass b{background:#007962}
+.device.pass b:after{content:' ✓'}
+.device.drop b,.device.error b,.device.offline b{background:#b42337;color:white}
+#canvas .device:is(.drop,.error,.offline){border-color:#df4354;background:#fff1f3}
+.device.offline svg{filter:grayscale(1);opacity:.55}
+.device:is(.offline,.drop):after,.break{position:absolute;background:#c42c3e;color:white;border-radius:6px;font-weight:bold;padding:2px 6px}
+.device:is(.offline,.drop):after{content:'×';right:-7px;top:-6px;font-size:19px}
+.break{left:28%;top:33%;transform:translate(-50%,-50%)}
+#canvas .flight{position:absolute;z-index:3;background:var(--ink);color:white;border:1px solid white;border-radius:8px;box-shadow:0 3px 9px #0d254324;padding:6px 9px;font-size:12px;font-weight:650;white-space:nowrap;line-height:1.4}
+#canvas .flight.dot{padding:4px;font-size:11px;min-width:32px;border-radius:6px}
+#canvas .flight:hover{outline:2px solid var(--ink)}
+#stage:not(:empty){display:flex;align-items:center;justify-content:center;gap:9px 15px;padding:10px 16px;border-top:1px solid #dfe7f2;background:#fff;flex-wrap:wrap;font-size:13px}
+#stage button{font-size:12px;padding:4px 8px}
+.fact{white-space:nowrap;color:#526782;font-weight:400}
+.fact strong{margin-left:3px;font-variant-numeric:tabular-nums}
+.workbench{width:100%;overflow:auto;line-height:1.6}
+.strip,.meter,.qhead,.lane,.slots,.route{display:flex;align-items:center;gap:6px}
+.strip{margin:5px 0 7px}
+.strip span,.strip>b{border-radius:6px;background:var(--tint,#213b63);color:white;padding:6px 5px;white-space:nowrap;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;min-width:99px}
+.strip i{display:inline-block;padding:0 5px;margin-right:4px;background:#102a53;border-radius:4px;font-style:normal}
+.strip .blank{color:#69809e;background:#f3f6fb;border:1px dashed #afc1d6}
+.strip .missing{color:#b51828;background:#fff0f1;border-color:#d23548}
+.meter span{width:90px}.meter strong{width:85px}.meter i{height:12px;border-radius:4px;background:#edf2fa;flex:1}.meter b{display:block;height:100%;border-radius:4px}
+.qhead{gap:14px;flex-wrap:wrap;font-size:12px}
+.lane{margin:9px 0;white-space:nowrap;gap:10px}.slots{flex:1;overflow:auto;gap:3px;padding:2px}
+.slots span,.lane button{min-width:29px;height:30px;flex:1 0 29px;border-radius:5px;background:#edf3f9;border:1px solid #d9e2ef}
+#stage .lane button{color:white;padding:1px;font:12px Consolas}
+.lane>button{max-width:63px}
+.success{color:#00866a}.danger{color:#c7263a}.warning{color:#a65102}
+.plots{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:13px 0}
+.plots div{background:#f5f8fc;border-radius:8px;padding:8px;font-size:12px}
+.plots svg{width:100%;display:block;margin:4px 0}.plots p{margin:0}
+.terminal{background:#101e37;color:#b7f6d1;border-radius:8px;padding:12px}
+.lab6~#stage{min-height:55px}
+#routes .route{background:#f5f8fc;border:1px solid #dae4f1;border-radius:8px;padding:3px 6px;gap:4px}
+#routes .route input[type=text]{width:112px}
+#routes .route input[type=number]{width:54px}
+.route code{font-size:12px;color:#405675}
+#routes .route button{border:0;color:#b1233c}
+#data tr.updated{color:#006554;background:#d4f6e8;font-weight:bold}
+#data tr.updated td:first-child:before{content:'▸ '}
+#data td{padding:5px 7px}
+#err:not(:empty){margin-top:8px}
+#drawer{width:min(385px,95vw)}
+@media(min-width:901px){body.open main{margin-right:395px}}
+@media(max-width:1200px){#stage,.controls,#action{position:sticky;left:0}.route{flex-wrap:wrap}}
+
+.cross{color:#fff;font-size:18px;vertical-align:middle}.joiner{position:relative}.mosaic{position:absolute;inset:0;margin:0;pointer-events:none}.mosaic em{height:100%;border-radius:5px}.flight.signal{outline:3px solid #ffcb8e}.lab7 .flight.dot{font-weight:700}.lab6 .device small{background:white}.lab2 .device.offline{background:#fff2f3}
 </style>
-<body><aside><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#386cff"/><path d="M8 22V10L24 22V10" fill="none" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="8" cy="22" r="2.5"/><circle cx="24" cy="10" r="2.5"/></g></svg>NetScope</div><small>网络层协议实验</small><nav></nav><footer>●　离线运行　 /　 V1.0</footer></aside>
+<body><aside><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#386cff"/><path d="M8 22V10L24 22V10" fill="none" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="8" cy="22" r="2.5"/><circle cx="24" cy="10" r="2.5"/></g></svg>NetScope</div><small>网络层协议实验</small><nav></nav><footer>●　离线运行　 /　 V1.1</footer></aside>
 <main><header><h1></h1><span id="status"></span></header>
 <details open id="config"><summary>拓扑与参数 <span id="note"></span></summary><div id="logic"></div><form onsubmit="return false"></form><div id="err"></div></details>
-<section class="scene"><div id="canvas"></div><div id="action"></div>
-<div class="controls"><button id="play"></button><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button><button id="reset">↺ 重置</button><button id="stop">停止编辑</button><select aria-label="播放速度" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select><progress></progress><code id="counter"></code></div></section>
+<section class="scene"><div id="canvas"></div><div id="stage"></div><div id="action" aria-live="polite"></div>
+<div class="controls"><button id="play"></button><button id="again" hidden>↻ 重播</button><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button><button id="reset">↺ 重置</button><button id="stop">停止编辑</button><select aria-label="播放速度" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select><progress></progress><code id="counter"></code></div></section>
 <div class="lower"><section id="data"></section><section id="history"></section></div></main>
 <section id="drawer" hidden></section>
 <script>"use strict";
@@ -144,8 +206,6 @@ function arp(v,emit,top){
  let port=h=>hosts.indexOf(h)+1,m=h=>mac(h==='R'?7:port(h))
  let cache=structuredClone(v.cache??{}),table={...v.table},requests=0
  function learn(a,b){cache[a]??={};cache[a][ips[b]]=m(b)}
- if(v.warm&&!v.cache){learn('A',first);if(dst==='E')learn('R','E')}
- if(v.known&&!v.table)table[m(first)]=port(first)
  let frame={},arp=null
  function send(msg,a,b='',type='ARP'){emit(msg,a,b,type,{cache,table,requests,frame,arp,flood:msg.includes('泛洪')},type==='ARP'?requests:1)}
  function packet(a,b,reply){
@@ -183,13 +243,15 @@ function transit(i,v,emit){
  let src=at==='R1'?'192.168.1.1':at==='R2'?'10.0.0.2':B
  let ref=type?[...w,...(ping?echo:[0,0,0,0])]:[],icmp=[type*256+code,0,type?0:id,type?(code===4?v.m2:0):1,...ref]
  icmp[1]=checksum(icmp)
- if(type)emit('丢弃原包 · '+(type===11?'TTL 耗尽':code===4?'DF 禁止分片':'网络不可达'),at)
+ if(type)emit('丢弃原包 · '+(type===11?'TTL 耗尽':code===4?'DF 禁止分片':'网络不可达'),at,'','IPv4',{failure:type===11?'TTL 耗尽':code===4?'需要分片':'网络不可达'})
  let back=['B','R2','R1','A'].slice(['B','R2','R1'].indexOf(at))
  let d={icmp,ref,src,dst:A,w:header(20+icmp.length*2,64,2,0,src,A,1)}
  emit('新建 ICMP '+type+'/'+code+(code===4?' · 下一跳 MTU '+v.m2:''),at,'','ICMP',d,'2')
- back.slice(1).forEach((b,j)=>emit('ICMP '+type+'/'+code+' 返回 '+b,back[j],b,'ICMP',{w:header(20+icmp.length*2,64-j,2,0,src,A,1)},'2'))}
+ back.slice(1).forEach((b,j)=>emit('ICMP '+type+'/'+code+' 返回 '+b,back[j],b,'ICMP',{w:header(20+icmp.length*2,64-j,2,0,src,A,1)},'2'))
+ emit(type?'A 收到差错通知 · '+src+' 返回 '+type+'/'+code:'A 收到 Ping 应答，往返成功','A','','ICMP',{received:true},'2')}
  if(ttl===1)return reply('R1',11,0)
  if(ping&&v.mode===3)return reply('R1',3,0)
+ if(!ping||df)emit('R1 比较总长 '+len+' B 与出口 MTU '+v.m2+' B','R1','','IPv4',{phase:'compare'})
  if(len>v.m2&&df)return reply('R1',3,4)
  if(ping){
  w=header(len,ttl-1,id,df?16384:0,A,B,1);emit('R1 转发请求','R1','R2','ICMP',{w})
@@ -200,19 +262,21 @@ function transit(i,v,emit){
  check(parts.every(p=>p.n+20<=v.m3),'m3','请提高第三段 MTU，避免 R2 再次分片')
  check(parts.length<=256,'m2','分片超过 256，请提高 MTU')
  check(parts.length===1||v.loss<=parts.length,'loss','片号超过分片数量')
- emit(parts.length===1?'长度未超出 MTU，直接转发':'R1 复制首部，切为 '+parts.length+' 片','R1','','IPv4',{parts,buf})
+ if(parts.length>1)emit('R1 按 8 字节对齐切分 '+(len-20)+' B 数据，每个非末片最多 '+parts[0].n+' B','R1','','IPv4',{phase:'cut',parts,buf},1,1900)
+ emit(parts.length===1?'长度未超出 MTU，直接转发':'R1 复制首部，切为 '+parts.length+' 片','R1','','IPv4',{parts,buf,phase:'wrap'})
  let order=parts.slice();if(v.order&&order.length>1)order.unshift(order.pop())
  for(let p of order){
  let h=t=>header(p.n+20,t,id,(df?16384:0)+p.mf*8192+p.offset)
- emit('发送 #'+p.no+' · 偏移 '+p.offset,'R1','R2','IPv4',{part:p.no,w:h(63)},p.no)
- if(parts.length>1&&p.no===v.loss){emit('第 '+p.no+' 片丢失','R2','','IPv4',{lost:p.no},p.no);continue}
+ emit('发送 #'+p.no+' · 偏移 '+p.offset,'R1','R2','IPv4',{part:p.no,w:h(63),phase:'ship',sent:order.slice(0,order.indexOf(p)+1).map(x=>x.no)},p.no)
+ if(parts.length>1&&p.no===v.loss){emit('第 '+p.no+' 片丢失','R2','','IPv4',{lost:p.no,phase:'lost'},p.no);continue}
  emit('R2 转发 #'+p.no,'R2','B','IPv4',{w:h(62)},p.no)
- buf.push(p.no);emit('B 缓冲 #'+p.no,'B','','IPv4',{buf},p.no)}
+ buf.push(p.no);emit('B 缓冲 #'+p.no,'B','','IPv4',{buf,phase:'buffer'},p.no)}
  let done=parts.some(p=>!p.mf&&buf.includes(p.no))&&parts.filter(p=>buf.includes(p.no)).reduce((n,p)=>n+p.n,0)===len-20
- emit(done?(parts.length>1?'字节完整，重组成功':'完整交付'):'重组超时，清空缓冲区','B','','IPv4',{buf:done?buf:[],done})
+ if(!done)emit('B 等待缺失的第 '+v.loss+' 片，重组计时到期','B','','IPv4',{phase:'timeout',part:null,w:null},'—')
+ emit(done?(parts.length>1?'字节完整，重组成功':'完整交付'):'重组超时，清空缓冲区','B','','IPv4',{buf:done?buf:[],done,phase:done?'joined':'empty',w:done?header(len,62,id,df?16384:0,A,B,proto):null,part:null},done?'完整':'—')
 }
 function rip(v,emit){
- let r={R1:[16,'—'],R2:[16,'—'],R3:[1,'直连']}
+ let serial=0,r={R1:[16,'—'],R2:[16,'—'],R3:[1,'直连']}
  emit('N 直连 R3，度量 1','R3','','RIP',{r,down:false})
  function rounds(down){
  for(let t=1;t<=v.limit;t++){
@@ -220,26 +284,28 @@ function rip(v,emit){
  for(let a of Object.keys(r))for(let b of Object.keys(r)){
  if(a===b||down&&a!=='R2'&&b!=='R2')continue
  let metric=r[a][1]===b?16:r[a][0],c=Math.min(16,metric+1),win=c<next[b][0]
- rows.push([a+' → '+b,r[b][0],metric,c,win?'更优':metric===16?'不可达':'保留'])
+ let poison=r[a][1]===b
+ rows.push([a+' → '+b,r[b][0],metric,c,win?'暂选':poison?'毒性逆转':metric===16?'邻居不可达':'保留'])
  if(win)next[b]=[c,a]
- emit('轮次 '+t+' · '+a+' 通告度量 '+metric,a,b,'RIP',{rows,metric,down},t,850)}
- let same=JSON.stringify(next)===JSON.stringify(r);r=next
- emit(same?'路由收敛':t===v.limit?'达到上限，尚未确认收敛':'同步应用第 '+t+' 轮更新','R2','','RIP',{r,rows,metric:null})
+ emit((down?'断链后':'初始')+'第 '+t+' 轮 · '+a+' → '+b+' 通告 '+metric+(poison?'（毒性逆转）':''),a,b,'RIP',{rows,metric,down,poison,round:t,kind:'ad',changed:[]},++serial,1500)}
+ let changed=Object.keys(r).filter(k=>r[k].join()!==next[k].join()),same=!changed.length;r=next
+ emit(same?(v.mode&&!down?'初次收敛，即将断开 R1–R3':'路由收敛，各路由保持稳定'):t===v.limit?'达到上限，尚未确认收敛':'同步更新 '+changed.join('、'),changed[0]||'','','RIP',{r,rows,metric:null,kind:same?'stable':'apply',changed})
  if(same)return true}}
- if(rounds(false)&&v.mode){r.R1=[16,'—'];emit('断开 R1–R3，撤销 R1 失效项','R1','','RIP',{r,down:true,rows:[]});rounds(true)}
+ if(rounds(false)&&v.mode){r.R1=[16,'—'];emit('断开 R1–R3，撤销 R1 失效项','R1','','RIP',{r,down:true,rows:[],kind:'break',changed:['R1']});rounds(true)}
 }
 function queue(v,emit){
  let gap=8/v.rate,service=8/v.out,arrival=0,end=Infinity,active=null,q=[],lost=0,done=0,wait=0,started=0,count=0,signal=null,cut=Infinity,rate=v.rate,batch=[]
- function flush(t){
- let last=batch.at(-1)
- emit('模拟 '+t.toFixed(2)+' ms · 等待 '+q.length+' 包 · 丢弃 '+lost,last?.from||'R1',last?.from==='R1'?'R2':'R1','FIFO',{q:q.map(x=>x.id),active:active?.id,inService:active,simTime:t,count,done,lost,avg:wait/(started||1),signal,rate,batch},last?.id,450)
+ function flush(t,kind='batch'){
+ let last=batch.at(-1),drops=batch.filter(x=>x.drop).length
+ const label=kind==='signal'?'达到 80% 阈值，R1 发出反馈':kind==='cut'?'控制周期到达，三台主机速率减半':kind==='full'?'缓冲区已满，首次丢包':'等待 '+q.length+' 包 · 本批丢弃 '+drops
+ emit(t.toFixed(2)+' ms · '+label,'R1','','FIFO',{kind,drops,q:q.map(x=>x.id),sources:q.map(x=>x.from),active:active?.id,inService:active,simTime:t,count,done,lost,avg:wait/(started||1),signal,rate,batch},last?.id??null,kind==='batch'?650:1950)
  batch=[]}
  function start(p,t){active=p;p.start=t;wait+=t-p.in;started++;end=t+service}
  while(true){
- let t=Math.min(arrival,end,cut)
+ let prevSignal=signal,prevLost=lost,t=Math.min(arrival,end,cut)
  if(t>v.ms+1e-8)break
  if(end<=t+1e-8){done++;active.end=t;batch.push({...active,from:'R1'});active=null;end=Infinity;if(q.length)start(q.shift(),t)}
- if(cut<=t+1e-8){rate/=2;gap*=2;arrival=t+2*(arrival-t);cut=Infinity}
+ if(cut<=t+1e-8){rate/=2;gap*=2;arrival=t+2*(arrival-t);cut=Infinity;flush(t,'cut')}
  if(arrival<=t+1e-8&&t<v.ms-1e-8){
  for(let from of ['A','B','C']){
  let p={id:++count,from,in:t};
@@ -249,81 +315,375 @@ function queue(v,emit){
  arrival+=gap
  }else if(arrival<=t+1e-8)arrival=Infinity
  check(count<=6000,'ms','超过 6000 包，请缩短时长或降低速率')
- if(batch.length>=12&&t<v.ms-1e-8)flush(t)}
- flush(v.ms)
+ if(signal!==prevSignal)flush(t,'signal')
+ else if(!prevLost&&lost)flush(t,'full')
+ else if(t<v.ms-1e-8&&(count<=6||batch.length>=12))flush(t)}
+ flush(v.ms,batch.length?'batch':'idle')
 }
 if(typeof module!=='undefined')module.exports={simulate,divide,checksum,sum,fragments,routes0,mask,ip,addr}
+
+</script><script>"use strict";
+// All motion uses the player's fractional position, including pauses and single steps.
+const blue='#255dec',red='#ce3344',green='#00866a',orange='#ba5900',purple='#8245c6'
+const colors=[blue,green,purple],shade=n=>colors[(n-1)%3],distance=n=>n===16?'∞ (16)':n
+const sourceColor=h=>colors[['A','B','C'].indexOf(h)]
+const ttlOf=w=>w?.[4]>>>8
+const chip=(label,value,c=blue)=>'<span class="fact">'+label+' <strong style="color:'+c+'">'+value+'</strong></span>'
+const meter=(label,n,total,c)=>'<div class="meter"><span>'+label+'</span><i><b style="width:'+100*n/total+'%;background:'+c+'"></b></i><strong>'+n+' B</strong></div>'
+const at=([x,y])=>'left:'+x+'%;top:'+y+'%'
+function resultOf(e,s){
+ if(!e||scene===7)return ''
+ if(/丢弃|丢失|交付失败|数据未交付|网络不可达|清空缓冲区/.test(e.action))return 'drop'
+ if(s.received)return s.failure?'error':'pass'
+ if(/校验通过|数据已交付|收到数据报|重组成功|完整交付/.test(e.action))return 'pass'
+ return ''
+}
+function packetInfo(e,s,result){
+ let color=blue,label='IPv4 #'+e.packet
+ if(e.type==='ARP'){color=orange;label='ARP '+(s.arp?.操作码===2?'应答':'请求')}
+ if(scene===2&&s.flood)label=e.type
+ if(scene===0)label='IPv4 · TTL '+ttlOf(s.w)
+ if(scene===3)label='TTL '+(e.action.includes('耗尽')?0:ttlOf(s.w))
+ if(scene===4&&!s.icmp){
+ label=s.done?'完整报文':s.part?'分片 '+s.part+' · '+s.w[1]+' B':v.len+' B'
+ if(s.part)color=shade(s.part)
+ }
+ if(s.icmp){
+ let tc=s.icmp[0]
+ label=({2048:'Ping 请求',0:'Ping 应答',2816:'TTL 超时',768:'网络不可达',772:'禁止分片'})[tc]
+ color=({2048:blue,0:green,2816:orange,768:red,772:purple})[tc]
+ if(e.action.includes('耗尽'))label='TTL 0'
+ else if(e.to)label+=' · '+ttlOf(s.w)
+ }
+ if(scene===6){label=e.from+' → '+e.to+' · '+s.metric;color=s.poison?orange:s.metric===16?red:blue}
+ if(result==='drop')color=red
+ if(result==='pass')color=green
+ if(s.phase==='错误注入')color=orange
+ return {label,color}
+}
+function ripPath(s){
+ if(!s.r||s.kind!=='stable')return []
+ return s.down?['R1-R2','R2-R3','R3-N']:['R1-R3','R2-R3','R3-N']
+}
+let motion=[],effects=[]
+function drawScene(e,s){
+ const box=el('canvas'),result=resultOf(e,s),off=scene===2&&v.off?['B','C','D','E'][v.target]:''
+ const rip=scene===6,queue=scene===7,activePath=ripPath(s)
+ const info=e?packetInfo(e,s,result):{}
+ box.className='topo lab'+scene+([1,2,3,6,7].includes(scene)?' multi':'')
+ const links=model.links.map(([a,b])=>{
+ let broken=s.down&&a==='R1'&&b==='R3',offline=off===a||off===b
+ let active=s.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to)
+ let c=broken?red:offline?'#a5aab2':activePath.includes(a+'-'+b)?green:active?info.color:'#afc2de'
+ let [x,y]=pos[a],[u,z]=pos[b]
+ return '<line x1="'+x+'%" y1="'+y+'%" x2="'+u+'%" y2="'+z+'%" stroke="'+c+'" stroke-width="'+(active||broken||c===green?4:2)+'" '+(broken||offline?'stroke-dasharray="6 7"':'')+'/>'
+ }).join('')
+ const nodes=model.nodes.map(a=>{
+ let hot=(s.changed?.includes(a)||e?.from===a||e?.to===a),status=a===off?'offline':hot?result||'hot':''
+ let badge=''
+ if(rip&&s.r?.[a]){
+ let [n,h]=s.r[a]
+ badge='<small>距离 '+distance(n)+(n===16?'':' · '+(n===1?h:'经 '+h))+'</small>'
+ }
+ if(queue&&['A','B','C'].includes(a))badge='<small style="color:'+sourceColor(a)+'">'+(s.kind==='cut'?v.rate+' → ':'')+(s.rate??v.rate)+' Mbps</small>'
+ if(queue&&a==='R1')badge='<small>等待 '+(s.q?.length||0)+' / '+v.cap+'</small>'
+ if(queue&&a==='R2')badge='<small>'+v.out+' Mbps</small>'
+ return '<button class="device '+status+'" style="'+at(pos[a])+'" onclick="inspect(\''+a+'\')">'+icon(a)+'<b>'+a+(a===off?' × 离线':'')+'</b>'+badge+'</button>'
+ }).join('')
+ box.innerHTML='<svg>'+links+'</svg>'+nodes+(s.down?'<b class="break">× 断链</b>':'')
+ motion=[];effects=[]
+ function fly(from,to,label,color,kind='',id=null,delay=0){
+ let p=document.createElement('button')
+ p.className='flight '+kind;p.style.setProperty('--ink',color)
+ p.textContent=label
+ if(kind==='drop'){p.innerHTML='<b class="cross" data-fx="cross">×</b> '+label.replace(/^[✕×] /,'')}
+ if(id===null&&!el('packet'))p.id='packet'
+ p.onclick=()=>kind==='signal'?drawer('R1 拥塞反馈','<p>达到 '+Math.ceil(.8*v.cap)+' 包的阈值，通知 '+to+' 在下个 5 ms 控制周期降速。</p>'):id===null?inspect('报文'):inspectPacket(id)
+ p.onpointerenter=()=>{if(playing&&!hover){hover=true;controls()}}
+ p.onpointerleave=()=>{if(hover){hover=false;last=performance.now();controls()}}
+ box.appendChild(p);motion.push({p,from,to,kind,delay})
+ }
+ if(queue&&e){
+ if(s.kind==='signal'){
+ for(let h of ['A','B','C'])fly('R1',h,'⚠ 降速',orange,'signal')
+ }else{
+ for(let h of ['A','B','C']){
+ let group=s.batch.filter(p=>p.from===h)
+ let count=Math.min(group.length,Math.ceil(s.rate/2),3)
+ for(let j=0;j<count;j++){
+ let item=group[group.length-1-j]
+ fly(h,'R1',h+item.id,sourceColor(h),'dot',item.id,j*.22)
+ }}
+ let out=s.batch.filter(p=>p.end!=null)
+ if(out.length)fly('R1','R2','→ #'+out.at(-1).id,green,'dot delivered',out.at(-1).id)
+ if(s.drops){let lost=s.batch.find(p=>p.drop);fly('R1','','× 丢弃 '+s.drops,red,'drop',lost.id)}
+ }
+ }else if(e&&(!rip||s.kind==='ad')&&s.phase!=='empty'&&s.phase!=='timeout'&&e.type!=='AND'){
+ let targets=s.flood?[e.to,...['B','C','D','R1'].filter(h=>h!==e.to)]:[e.to]
+ for(let h of targets)fly(e.from,h,(result==='pass'?'✓ ':result==='drop'?'✕ ':'✉ ')+info.label,info.color,result||(s.phase==='错误注入'?'warn':''))
+ }
+ if(scene===0)el('stage').innerHTML=headerStage(e,s)
+ if(scene===2)el('stage').innerHTML=chip('当前目标',off?off+' 离线':['B','C','D','E'][v.target],off?red:blue)+chip('A 的 ARP 映射',Object.keys((e?s:carry).cache?.A||{}).length+' 条')+chip('S1 已学习',Object.keys((e?s:carry).table||{}).length+' 个端口')+'<span>换目标保留已学习的表项</span>'
+ if(scene===3)el('stage').innerHTML=hopStage(e,s)
+ if(scene===4)el('stage').innerHTML=s.icmp?icmpStage(e,s):fragStage(e,s)
+ if(scene===5)el('stage').innerHTML=icmpStage(e,s)
+ if(rip)el('stage').innerHTML=ripStage(e,s)
+ if(queue)el('stage').innerHTML=queueStage(e,s)
+ for(let x of document.querySelectorAll('[data-fx]')){
+ let frames=effectsFor(x)
+ let anim=x.animate(frames,{duration:1000,fill:'both',easing:'ease-in-out'})
+ anim.pause();effects.push(anim)
+ }
+ move()
+}
+function effectsFor(x){
+ switch(x.dataset.fx){
+ case 'cross':return [{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',offset:.28},{clipPath:'inset(0)'}]
+ case 'split':return [{gap:'0px',background:'#255dec'},{gap:'12px',background:'transparent'}]
+ case 'join':return [{gap:'16px',opacity:1},{gap:'0px',opacity:1,offset:.62},{gap:'0px',opacity:0}]
+ case 'slice':return [{transform:'translateY(-12px)',opacity:.35},{transform:'none',opacity:1}]
+ case 'merge':return [{letterSpacing:'4px',transform:'scaleX(.82)'},{transform:'none',letterSpacing:'0'}]
+ case 'out':return [{opacity:1},{opacity:0,transform:'translateY(22px) rotate(6deg)'}]
+ case 'shift':return [{transform:'translateX(-14px)'},{transform:'translateX(0)'}]
+ default:return [{opacity:.4,transform:'scale(.85)'},{opacity:1,transform:'scale(1.08)',offset:.45},{transform:'scale(1)',opacity:1}]
+ }
+}
+function move(){
+ const box=el('canvas'),w=box.clientWidth,h=box.clientHeight
+ if(!w)return
+ for(let a of effects)a.currentTime=f*1000
+ for(let {p,from,to,kind,delay} of motion){
+ let [x,y]=pos[from],u=x*w/100,z=y*h/100,k=f
+ let half=p.offsetWidth/2,tx=0,ty=0,opacity=1,angle=0
+ if(to){
+ if(kind.includes('delivered')){
+ let middle=pos.R2
+ if(k>.5){[x,y]=middle;to='服务器';k=2*k-1}else k*=2
+ u=x*w/100;z=y*h/100
+ }
+ let dx=pos[to][0]*w/100-u,dy=pos[to][1]*h/100-z
+ let pad=Math.min(.49,Math.abs(dx)>90?(half+51)/Math.abs(dx):54/Math.max(1,Math.abs(dy)))
+ if(delay){k-=delay;if(k<0)opacity=0}
+ if(scene===7&&kind==='dot'){
+ let shift=delay/.22
+ pad=.19
+ k=k*.43+.57-.28*shift
+ opacity=1
+ }
+ let t=pad+(1-2*pad)*Math.max(0,k)
+ u+=t*dx;z+=t*dy
+ if(scene===3&&Math.abs(dx)<2*(half+61)){
+ u=x*w/100+(.38+.24*k)*dx
+ z=(Math.max(y,pos[to][1])>60?h-15:15)
+ }else if(scene!==6&&Math.abs(dx)<2*(half+61)&&scene!==7){
+ u=x*w/100+(.17+.66*k)*dx
+ z=(dy===0?y*h/100-68:(Math.min(y,pos[to][1])<40?Math.max(y,pos[to][1])*h/100+68:Math.min(y,pos[to][1])*h/100-68))
+ }
+ if(scene===6&&Math.abs(dx)<1)u+=110
+ if(scene===6&&Math.abs(dx)<1)p.textContent=(dy>0?'↓ ':'↑ ')+p.textContent.replace(/^[✉↓↑] /,'')
+ }else{
+ let side=x>=65?-1:1
+ u+=side*(half+50)
+ if(scene===7)z+=65
+ if(scene===2&&from==='R1')z-=64
+ if(kind==='drop'){
+ let fall=Math.max(0,(f-.34)/.66)
+ ty=fall*fall*65;angle=fall*32;opacity=1-fall
+ }
+ if(kind==='pass'){tx=-side*f*(half+45);opacity=1-f}
+ if(kind==='drop'&&scene!==7&&f<.28)tx=3*Math.sin(f*75)
+ }
+ if(scene===7&&kind==='signal')z+=to==='A'?-16:to==='C'?16:0
+ if(scene===5&&current()?.action.startsWith('新建')){opacity=Math.min(1,k*2);ty=-(1-opacity)*45}
+ p.style.left=Math.max(half+3,Math.min(w-half-3,u))+'px'
+ p.style.top=z+'px';p.style.opacity=opacity
+ p.style.transform='translate(-50%,-50%) translate('+tx+'px,'+ty+'px) rotate('+angle+'deg)'
+ p.style.visibility=opacity<.03?'hidden':'visible'
+ }
+}
+function headerStage(e,s){
+ let sent=header(v.len+20,v.mode===3?v.ttl^1:v.ttl,v.id,0,v.src,v.dst,[17,6,1][v.proto])
+ let changed=s.byte||s.w&&ttlOf(s.w)!==v.ttl
+ let ready=s.phase==='封装完成'||e?.from==='B'
+ return chip('传输条件',el('mode').value)+chip('TTL',changed&&!s.byte?v.ttl+' → '+ttlOf(s.w):v.ttl,changed&&!s.byte?orange:blue)+chip('数据首字节',s.byte?'00 → 01':'00',s.byte?orange:blue)+chip('发送校验和',ready?hex(sent[5]):'待计算')+(s.phase==='校验结束'?chip('接收端',checksum(s.w)?'✕ 首部错误，丢弃':s.byte?'✓ 首部通过，数据已变':'✓ 校验通过',checksum(s.w)?red:green):'')
+}
+function hopStage(e,s){
+ let ttl=s.w?ttlOf(s.w):v.ttl,old=ttlOf(e?.before.w)
+ if(e?.action.includes('耗尽'))ttl=0
+ return chip('当前路径',s.hops?.map(h=>h[0].split(' ')[0]).concat(s.hops.at(-1)[0].split(' ').at(-1)).join(' → ')||'等待发送')+'<b data-fx="pulse">'+chip('TTL',old&&ttl!==old?old+' → '+ttl:ttl,ttl?blue:red)+'</b>'+chip('最长匹配',s.next?'/'+s.best+' 经 '+s.next:'—')
+}
+function icmpStage(e,s){
+ const tc=s.icmp?.[0],reply=tc!==undefined&&tc!==2048,expired=s.failure==='TTL 耗尽'&&!reply
+ let old=ttlOf(e?.before.w),ttl=expired?0:s.w?ttlOf(s.w):[64,1,2,64,64][v.mode]
+ let verdict=reply?(s.failure||'回送应答'):s.failure||'回送请求'
+ let color=reply?(s.failure?orange:green):s.failure?red:blue
+ let path=reply?{B:'B → R2 → R1 → A',R2:'R2 → R1 → A',R1:'R1 → A'}[s.src===B?'B':s.src==='10.0.0.2'?'R2':'R1']:'A → R1 → R2 → B'
+ return chip(reply?'返回':'请求路径',path,color)+chip(reply?'新报文':'原包',verdict,color)+'<b data-fx="pulse">'+chip('TTL',old&&old!==ttl&&e?.to||expired?old+' → '+ttl:ttl,expired?red:blue)+'</b>'+(tc!==undefined?chip('类型 / 代码',(tc>>8)+' / '+(tc&255),color):'')+
+ (v.mode===4||scene===4?chip('DF = 1',(scene===4?v.len:2000)+' B > '+v.m2+' B',red):'')+
+ (s.received?'<b class="verdict" style="color:'+color+'">'+(s.failure?'⚠ 原包未交付，收到来自 '+s.src+' 的差错通知':'✓ A 收到应答，往返成功')+'</b>':'')
+}
+function fragStage(e,s){
+ const parts=s.parts||[],phase=s.phase,joined=phase==='joined'
+ const whole='<div class="strip" '+(joined?'data-fx="merge"':'')+'><b>首部 20 B</b><span style="flex:1;background:'+(joined?green:blue)+'">数据 '+(v.len-20)+' B</span></div>'
+ if(joined&&parts.length>1){
+ const layer='<div class="strip mosaic" data-fx="join">'+parts.map(p=>'<em style="flex:'+Math.max(1,p.n)+';background:'+shade(p.no)+'"></em>').join('')+'</div>'
+ return '<div class="workbench"><b>B　按偏移拼接 · 完整数据报 '+v.len+' B · ID '+v.id+'</b><div class="joiner">'+whole+layer+'</div></div>'
+ }
+ if(!phase||joined)return '<div class="workbench"><b>'+(joined?'B　✓ 完整数据报':'A　原始数据报')+'　'+v.len+' B　 ID '+v.id+'</b>'+whole+'</div>'
+ if(phase==='compare'||s.failure){
+ let max=Math.max(v.len,v.m2)
+ return '<div class="workbench"><b>R1 出口判断　'+(v.len<=v.m2?'允许直接转发':v.df?'DF = 1，禁止切分':'超过 MTU，需要分片')+'</b>'+meter('数据报',v.len,max,blue)+meter('出口 MTU',v.m2,max,v.len>v.m2?orange:green)+'</div>'
+ }
+ if(phase==='empty')return '<strong class="danger">✕ 已释放缓冲区，未交付上层</strong>'
+ let cut=phase==='cut',wrap=phase==='wrap'
+ let block=(p,show,head,recv=false)=>{
+ let missing=recv&&s.lost===p.no
+ return '<span class="'+(show?'':'blank')+(missing?' missing':'')+'" style="flex:'+Math.max(1,p.n)+';--tint:'+shade(p.no)+'" '+(cut?'data-fx="slice"':show&&recv&&p.no===s.part?'data-fx="pulse"':'')+' title="偏移 '+p.offset+'，MF '+p.mf+'">'+(head&&show?'<i data-fx="slice">20 B</i>':'')+(show?'#'+p.no+'　'+p.n+' B':missing?'✕ 缺片 '+p.no:recv?'等待 #'+p.no:'已发 #'+p.no)+'</span>'
+ }
+ const row=content=>'<div class="strip" '+(cut?'data-fx="split"':'')+' style="min-width:'+parts.length*115+'px">'+content+'</div>'
+ return '<div class="workbench"><b>R1　'+(cut?'数据切分 · 不含首部':wrap?'封装 · 每片添加 20 B 首部':'待发送区')+'</b>'+row(parts.map(p=>block(p,!s.sent?.includes(p.no),!cut)).join(''))+
+ (cut||wrap?'<p>'+parts.slice(0,5).map(p=>'#'+p.no+'　偏移 '+p.offset+' / MF '+p.mf+(wrap?' / 总长 '+(p.n+20)+' B':'')).join('　　 ')+'</p>':'<b>B　按偏移位置写入　'+s.buf.length+' / '+parts.length+(phase==='timeout'?'　⌛ 超时，释放已到分片':'')+'</b><div '+(phase==='timeout'?'data-fx="out"':'')+'>'+row(parts.map(p=>block(p,s.buf.includes(p.no),false,true)).join(''))+'</div>')+'</div>'
+}
+function ripStage(e,s){
+ if(!s.r)return '目标网络 N　172.16.0.0/16　　直连距离 1，每跳加 1，16 表示不可达'
+ if(s.kind==='ad'){
+ let [path,old,m,c,reason]=s.rows.at(-1)
+ return chip('通告',path)+chip('接收方旧值',distance(old))+chip('候选',m===16?'16（不可达）':m+' + 1 = '+c)+chip('判断',reason,c<old?green:orange)+
+ (s.poison?'<strong class="warning">经 '+e.to+' 学到的路径，回告 16，本地仍为 '+s.r[e.from][0]+'</strong>':'<span>本轮结束时统一更新</span>')
+ }
+ if(s.kind==='stable')return '<b class="success">✓ '+(s.down?'重新收敛　R1 → R2 → R3 → N，距离 3':'初次收敛　R1、R2 均经 R3 到达 N，距离 2')+'</b>'
+ return s.changed?.length?s.changed.map(a=>'<b data-fx="pulse">'+chip(a,distance(e.before.r[a][0])+' → '+distance(s.r[a][0])+'　下一跳 '+s.r[a][1],s.down&&s.r[a][0]===16?red:green)+'</b>').join(''):'R3 直连目标网络 N，等待邻居交换路由'
+}
+function queueStage(e,s){
+ let q=s.q||[],limit=Math.ceil(v.cap*.8),status=q.length===v.cap?'缓冲已满':q.length>=limit?'拥塞预警':3*(s.rate??v.rate)>v.out?'输入超过出口':'出口容量充足'
+ let slots=Array.from({length:v.cap},(_,i)=>{
+ let n=q[q.length-1-i],h=s.sources?.[q.length-1-i]
+ return n?'<button data-fx="shift" onclick="inspectPacket('+n+')" style="background:'+sourceColor(h)+'" title="主机 '+h+'，包 '+n+'">'+n+'</button>':'<span></span>'
+ }).join('')
+ let live=s.active?'<button style="background:'+sourceColor(s.inService.from)+'" onclick="inspectPacket('+s.active+')">#'+s.active+'</button>':'空闲'
+ return '<div class="workbench"><div class="qhead"><b>R1　FIFO 等待区 '+q.length+' / '+v.cap+'</b>'+chip('输入 → 出口',3*(s.rate??v.rate)+' → '+v.out+' Mbps')+chip('累计丢弃',s.lost||0,s.lost?red:green)+chip('状态',status,q.length===v.cap?red:q.length>=limit?orange:green)+'</div><div class="lane"><b>入队 →</b><div class="slots">'+slots+'</div><b>→ 服务中</b>'+live+'</div><div class="qhead"><span style="color:'+blue+'">■ A</span><span style="color:'+green+'">■ B</span><span style="color:'+purple+'">■ C</span><span>流动信封为批次抽样，格内为包号</span><strong class="warning">'+(!v.feedback?'反馈关闭':s.signal==null?'触发阈值 '+limit+' 包':s.signal.toFixed(2)+' ms 触发 · '+(s.rate===v.rate?'等待控制周期':(5*(1+Math.floor(s.signal/5+1e-8)))+' ms 已减速'))+'</strong></div></div>'
+}
+function charts(){
+ let states=model.events.slice(0,idx+1).map(e=>e.state)
+ function plot(label,series,top,ref,c){
+ let points=states.map(s=>[s.simTime/v.ms*300,66-series(s)/top*60])
+ let path=points.map(([x,y])=>'H'+x+' V'+y).join(' ')
+ return '<div><b>'+label+'</b><svg viewBox="0 0 300 78"><path d="M0 6H300 M0 36H300 M0 66H300" stroke="#d6e1ef"/>'+(ref?'<path d="M0 '+(66-ref/top*60)+'H300" stroke="'+orange+'" stroke-dasharray="4 4"/>':'')+'<path d="M0 '+(label.startsWith('输入')?66-v.rate*3/top*60:66)+' '+path+'" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg><p>0 → '+v.ms+' ms</p></div>'
+ }
+ return '<div class="plots">'+plot('等待 / 容量 '+v.cap,s=>s.q.length,v.cap,Math.ceil(.8*v.cap),blue)+plot('输入 / 出口 '+v.out+' Mbps',s=>s.rate*3,Math.max(v.out,3*v.rate),v.out,green)+plot('累计丢包 '+(states.at(-1)?.lost||0),s=>s.lost,Math.max(1,states.at(-1)?.lost||0),0,red)+'</div><p>按批次采样，虚线分别表示 80% 阈值与出口容量。完成数按 R1 发出计，后续链路仅示意。</p>'
+}
+function compareQueue(){
+ let rows=[[2,false,'正常'],[6,false,'过载'],[6,true,'反馈']].map(([rate,feedback,name])=>{
+ let s=simulate(7,{rate,feedback,out:10,cap:20,ms:100}).events.at(-1).state
+ return [name,s.count,s.done,s.q.length,s.lost,s.avg.toFixed(2)]
+ })
+ drawer('默认场景对照','<p>100 ms，等待容量 20，出口 10 Mbps。三组独立计算。</p>'+table('场景 到达 完成 等待 丢弃 平均等待ms',rows))
+}
+function decorate(){
+ let e=current(),s=e?.state||{}
+ if(scene===6){
+ document.querySelectorAll('#data table:first-of-type tbody tr').forEach(tr=>tr.classList.toggle('updated',!!s.changed?.includes(tr.cells[0].textContent)))
+ if(s.kind==='ad')el('data').querySelector('table:last-child tbody tr:last-child')?.classList.add('updated')
+ }
+ if(scene===7){
+ el('data').querySelector('h2').insertAdjacentHTML('beforeend',btn('默认三组对比','compareQueue()'))
+ el('data').querySelector('table').insertAdjacentHTML('afterend',charts())
+ }
+ if(scene===5&&e)el('data').insertAdjacentHTML('beforeend','<pre class="terminal">模拟 ping '+B+'\n'+(s.received?(s.failure?'来自 '+s.src+' 的差错通知：'+s.failure:'来自 '+B+' 的回复，收到回送应答'):e.action)+'</pre>')
+ if(e&&resultOf(e,s)&&(s.w||s.frame))el('stage').insertAdjacentHTML('beforeend',btn('查看报文','inspect(\'报文\')'))
+}
+window.addEventListener('resize',()=>{if(current())move()})
 
 </script><script>"use strict";
 const $=s=>document.querySelector(s),el=id=>$('#'+id),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
 const specs=[
 {src:['源地址',A],dst:['目的地址','192.168.1.20'],len:['数据 B',1000,0,1480],ttl:['TTL',64,1,255],id:['标识',1,0,65535],proto:['上层协议',['UDP','TCP','ICMP']],mode:['传输条件',['正常发送','传输中 TTL 翻转','传输中数据翻转','发送前 TTL 翻转']]},
 {mode:['实验模式',['等长划分','A → B 同网','A → C 跨网','A → C 错误掩码']],net:['原网络','192.168.1.0'],p:['原前缀',24,0,30],q:['目标前缀',26,0,30],num:['子网数',4,1,2**30],slide:['目标前缀滑块',26,0,30]},
-{target:['目标',['B','C','D','E'],1],off:['目标离线',false],warm:['预置 ARP',false],known:['预置 MAC',false]},
-{target:['目的主机',['B','C']],ttl:['TTL',64,1,255],len:['总长 B',1000,20,1500]},
+{target:['目标',['B','C','D','E'],1],off:['目标离线',false]},
+{target:['目的主机',['B','C']],ttl:['TTL',64,1,255]},
 {len:['总长 B',4000,20,65535],m1:['MTU 1',4500,68,65535],m2:['MTU 2',1500,68,65535],m3:['MTU 3',1500,68,65535],id:['标识',100,0,65535],df:['DF',false],order:['交付顺序',['顺序','末片优先']],loss:['丢片号 · 0 无',0,0,256]},
-{mode:['ICMP 场景',['回送请求','TTL = 1','TTL = 2','R1 无路由','DF 禁止分片']],m2:['R1 出口 MTU',1500,68,1999]},
-{mode:['拓扑预设',['正常收敛','稳定后断开 R1–R3']],limit:['轮次上限',8,1,20]},
+{mode:['ICMP 场景',['Ping 连通性测试','R1 超时（TTL 1）','R2 超时（TTL 2）','目的网络不可达','报文过大且禁止分片']],m2:['R1 出口 MTU',1500,68,1999]},
+{mode:['拓扑预设',['正常收敛','稳定后断开 R1–R3']]},
 {rate:['每台 Mbps',6,1,100],out:['出口 Mbps',10,1,100],cap:['等待容量',20,1,200],ms:['时长 ms',100,1,1000],feedback:['启用反馈',true]}]
-let scene=0,model,v,idx=-1,f=0,playing=false,hover=false,last=0,raf=0,binary=false,page=0,routes=[],carry={},host='A',pos={}
+let learned={},scene=0,model,v,idx=-1,f=0,playing=false,hover=false,last=0,raf=0,binary=false,page=0,routes=[],carry={},host='A',pos={}
 const current=()=>model?.events[idx]
 function fields(){
  $('form').innerHTML=Object.entries(specs[scene]).map(([k,[label,d,min,max]])=>{
  let select=Array.isArray(d),type=typeof d==='boolean'?'checkbox':typeof d==='string'?'text':k==='slide'?'range':'number'
  return '<label>'+label+(select?'<select id="'+k+'">'+d.map((o,j)=>'<option '+(min===j?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input id="'+k+'" type="'+type+'" '+(type==='checkbox'?d?'checked':'':'value="'+d+'"')+(max!==undefined?' min="'+min+'" max="'+max+'"':'')+'>')+'</label>'}).join('')
- if(scene===2)$('form').insertAdjacentHTML('beforeend',btn('再次发送','resend()')+btn('清空 ARP','clearOne(0)')+btn('清空 MAC','clearOne(1)'))
+ if(scene===2)$('form').insertAdjacentHTML('beforeend',btn('清空 ARP','clearOne(0)')+btn('清空 MAC','clearOne(1)'))
  if(scene===3){$('form').insertAdjacentHTML('beforeend','<div id="routes"></div>');drawRoutes()}
  if(scene===7)$('form').insertAdjacentHTML('beforeend',['正常','过载','反馈'].map((s,j)=>btn(s,'preset('+j+')')).join(''))
 }
 function preset(j){el('rate').value=j?6:2;el('feedback').checked=j===2;prepare()}
 function drawRoutes(){
- el('routes').innerHTML=routes.map((r,j)=>'<input aria-label="启用路由 '+j+'" type="checkbox" '+(r.on?'checked':'')+'><input aria-label="路由 '+j+'" type="text">'+btn('×','editRoute('+j+')')).join('')+btn('＋ 静态路由','editRoute(-1)')
- routes.forEach((r,j)=>el('routes').children[j*3+1].value=r.text)
+ el('routes').innerHTML=routes.map((r,j)=>{
+ return '<div class="route"><input type="checkbox" aria-label="启用路由 '+(j+1)+'" '+(r.on?'checked':'')+'><input type="text" aria-label="目标网络"><span>/</span><input aria-label="前缀" type="number" min="0" max="32"><select aria-label="下一跳"><option>R2</option><option>R3</option></select><code></code>'+btn('×','editRoute('+j+')')+'</div>'
+ }).join('')+btn('＋ 静态路由','editRoute(-1)')
+ routes.forEach((r,j)=>{let [net,p,hop]=r.text.split(/[ /]/),c=el('routes').children[j].children;c[1].value=net;c[3].value=p;c[4].value=hop})
 }
 function editRoute(j){if(j<0)routes.push({on:true,text:'192.168.3.0/24 R2'});else routes.splice(j,1);drawRoutes();prepare()}
 function openLab(i){
- scene=i;carry={};host='A';routes=routes0.map(text=>({text,on:true}));binary=false
+ 
+ scene=i;carry=learned;host='A';routes=routes0.map(text=>({text,on:true}));binary=false
  $('nav').innerHTML=names.map((s,j)=>btn('<b>0'+(j+1)+'</b>'+s,'openLab('+j+')',j===i?'active':'')).join('')
  $('h1').innerHTML='<b>EXP-0'+(i+1)+'</b>'+names[i];fields();prepare()
 }
+// Only a completed transmission can replace learned tables. Replay reads its own snapshots.
 function clearOne(j){
- let s=current()?.state||model?.events[0].state
- if(!s)return
- carry={cache:j?s.cache:{},table:j?{}:s.table};el(j?'known':'warm').checked=false;prepare()
+ learned={cache:j?learned.cache:{},table:j?{}:learned.table}
+ prepare()
 }
-function resend(){let s=current()?.state;if(!s){toggle();return}if(s){carry={cache:s.cache,table:s.table};prepare();toggle()}}
-$('form').oninput=e=>{
- let k=e.target.id
- if(scene===1){
- let p=+el('p').value,q=+el('q').value
- if(k==='num')q=p+Math.log2(+el('num').value)
- if(k==='slide')q=+el('slide').value
- if(k==='p'&&q<p)q=p
- if(Number.isInteger(q)&&q<=30&&q>=0){if(k!=='q'&&!(k==='p'&&!el('q').value))el('q').value=q;el('slide').value=q;if(k!=='num')el('num').value=2**(q-p)}
+function syncSubnet(k){
+ let p=el('p').valueAsNumber,q=el('q').valueAsNumber
+ if(k==='num'){
+ let n=el('num').valueAsNumber
+ if(!Number.isInteger(Math.log2(n))||p+Math.log2(n)>30)return
+ q=p+Math.log2(n);el('q').value=q
  }
- if(scene===2){if(k==='warm')delete carry.cache;if(k==='known')delete carry.table}
+ if(k==='slide'){q=+el('slide').value;el('q').value=q}
+ if(k!=='num'){
+ let valid=Number.isInteger(q)&&Number.isInteger(p)&&q>=p&&p>=0&&q<=30
+ el('num').placeholder='—';el('num').value=valid?2**(q-p):''
+ }
+ if(Number.isInteger(q))el('slide').value=q
+}
+$('form').oninput=e=>{
+ if(scene===1&&['num','q','p','slide'].includes(e.target.id))syncSubnet(e.target.id)
  prepare()
 }
 function read(){
- let obj={...carry}
+ let obj=scene===2?{...learned}:scene===3?{len:1000}:scene===6?{limit:8}:{}
+ if(scene===5)el('m2').parentElement.style.display=el('mode').selectedIndex===4?'':'none'
  for(let [k,[label,d,min,max]] of Object.entries(specs[scene])){
  let x=el(k)
+ if(scene===5&&k==='m2'&&obj.mode!==4){obj.m2=1500;continue}
  if(scene===1&&k!=='mode'){x.parentNode.hidden=!!obj.mode;x.parentNode.style.display=obj.mode?'none':'';if(obj.mode)continue}
  obj[k]=Array.isArray(d)?x.selectedIndex:typeof d==='boolean'?x.checked:typeof d==='string'?x.value.trim():x.valueAsNumber
+ if(scene===1&&k==='p')check(Number.isInteger(obj.p)&&obj.p>=0&&obj.p<=30,'p','请填写原前缀，普通局域网支持 /0 至 /30')
+ if(scene===1&&k==='q'){
+ check(Number.isInteger(obj.q),'q','请填写整数目标前缀')
+ check(obj.q>=obj.p,'q','目标前缀不能小于原前缀 /'+obj.p+'，请输入 /'+obj.p+' 至 /30')
+ check(obj.q<=30,'q','普通局域网不支持 /31 和 /32，请将目标前缀设为 /30 或更小')
+ }
+ if(scene===1&&k==='num')check(Number.isInteger(Math.log2(obj.num))&&obj.num>=1&&obj.num<=2**(30-obj.p),'num','子网数必须是 2 的整数次幂，如 1、2、4，当前最多 '+2**(30-obj.p)+' 个')
  if(max!==undefined)check(Number.isInteger(obj[k])&&obj[k]>=min&&obj[k]<=max,k,label+' 请输入 '+min+' 至 '+max+' 的整数')
  }
  if(scene===1&&!obj.mode)check(Number.isInteger(Math.log2(obj.num))&&obj.num===2**(obj.q-obj.p),'num','子网数须为 2 的幂，目标前缀须在原前缀至 /30 之间')
- if(scene===3){routes.forEach((r,j)=>{r.on=el('routes').children[j*3].checked;r.text=el('routes').children[j*3+1].value});obj.routes=routes}
+ if(scene===3){
+ routes.forEach((r,j)=>{let c=el('routes').children[j].children;r.on=c[0].checked;r.text=c[1].value.trim()+'/'+c[3].value+' '+c[4].value;c[5].textContent=c[4].value==='R2'?'10.0.0.2':'10.0.0.6'})
+ obj.routes=routes
+ }
  if(scene===4){let skip=obj.df||obj.len<=obj.m2;el('loss').disabled=skip;if(skip)el('loss').value=obj.loss=0}
  return obj
 }
 function prepare(){
- pause();closeDrawer();idx=-1;f=0;page=0;hover=false;model=null;el('err').textContent=''
+ pause();closeDrawer();idx=-1;f=0;page=0;hover=false;model=null;carry=learned;el('err').textContent=''
  document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'))
  lock(false)
  try{v=read();model=simulate(scene,v)}
  catch(e){if(!e.key)throw e;el(e.key).classList.add('bad');el('err').textContent=e.message}
- el('note').textContent=model?.note||''
+ el('note').textContent=(model?.note||'')+(scene===3?' · 固定总长 1000 B':'')
  el('logic').innerHTML=model?model.links.map(([a,b],j)=>'<span data-link="'+a+'-'+b+'">'+a+' ─ '+(scene===4?[v.m1,v.m2,v.m3][j]+' B ─ ':scene===2&&b==='S1'?'P'+(j+1)+' ─ ':'')+b+'</span>').join('')+Object.entries(model.ips).map(([a,x])=>'<span><b>'+a+'</b> '+x+'</span>').join(''):''
  render()
 }
@@ -339,7 +699,8 @@ function toggle(){
 }
 function tick(t){
  if(!playing)return
- if(!hover)f=Math.min(1,f+Math.max(0,t-last)*parseFloat(el('speed').value)/current().duration)
+ if(hover){last=t;raf=requestAnimationFrame(tick);return}
+ f=Math.min(1,f+Math.max(0,t-last)*parseFloat(el('speed').value)/current().duration)
  last=t;move()
  if(f>=1){
  if(idx===model.events.length-1){pause();controls();return}
@@ -348,39 +709,37 @@ function tick(t){
 }
 function controls(){
  let n=model?.events.length||0,done=idx===n-1&&f===1
- el('play').textContent=playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
+ if(scene===2&&done){
+ let {cache,table}=current().state
+ learned={cache,table}
+ }
+ el('again').hidden=scene!==2||!done
+ el('play').textContent=scene===2&&done?'▶ 再次发送':playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
  el('status').textContent=!model?'参数有误':hover?'悬停暂停':playing?'● 播放中':done?'已结束':idx<0?'准备就绪':'已暂停'
  el('prev').disabled=idx<0;el('next').disabled=!model||done;el('play').disabled=!model
  el('counter').textContent=(idx+1)+' / '+n;$('progress').max=n||1;$('progress').value=idx+1
  lock(idx>=0&&!done||playing)
 }
-el('play').onclick=toggle;el('prev').onclick=()=>jump(idx-1);el('next').onclick=()=>jump(idx>=0&&f<1?idx:idx+1)
-el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{carry={};prepare()}
+el('again').onclick=toggle;el('play').onclick=()=>{if(scene===2&&!playing&&idx===model.events.length-1&&f===1)prepare();toggle()};el('prev').onclick=()=>jump(idx-1);el('next').onclick=()=>jump(idx>=0&&f<1?idx:idx+1)
+el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{if(scene===2)learned={};prepare()}
 function icon(a){
  let router=a.startsWith('R'),sw=a.startsWith('S')
  return '<svg viewBox="0 0 90 70">'+(router?'<path fill="#214cac" d="M9 24v21a36 15 0 0 0 72 0V24"/><ellipse cx="45" cy="24" rx="36" ry="16" fill="#4987fa"/><path stroke="white" stroke-width="3" fill="none" d="M27 17l36 14m0-6v6h-10M27 23v-6h10m26 0L27 31m10 0H27v-6m26-8h10v6"/>':sw?'<path fill="#4886db" d="M4 31l18-15h63L69 31"/><path fill="#153c7b" d="M4 31h65v21H4z"/><path fill="#2660b6" d="M69 31l16-15v21L69 52"/><path stroke="#8cf3dc" stroke-width="7" stroke-dasharray="6 4" d="M10 41h55"/>':a==='N'?'<rect x="5" y="12" width="80" height="46" rx="16" fill="#0b957f"/><text x="45" y="40" fill="white" text-anchor="middle">LAN</text>':'<path fill="#738eb7" d="M38 49h14l3 10h11v5H24v-5h11z"/><rect x="5" y="3" width="80" height="51" rx="6" fill="#203c65"/><rect x="10" y="8" width="70" height="39" rx="2" fill="#4484fa"/><path fill="#79c7ff" d="M10 47V8h58L32 47z"/><path stroke="white" stroke-width="3" fill="none" d="M30 19l9 8-9 8m13 0h15"/>')+'</svg>'
 }
 function layout(){
- let coords=scene===2?[[12,23],[12,75],[34,23],[34,75],[52,49],[70,49],[89,49]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[14,48],[42,75],[42,23],[83,23]]:scene===7?[[10,21],[10,76],[28,48],[48,48],[68,48],[88,48]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
+ let coords=scene===2?[[9,22],[9,78],[53,19],[53,81],[31,50],[70,50],[92,50]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[12,50],[46,76],[46,23],[86,23]]:scene===7?[[9,18],[9,50],[9,82],[43,50],[66,50],[89,50]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
  pos=Object.fromEntries(model.nodes.map((a,j)=>[a,coords?.[j]||[15+70*j/(model.nodes.length-1),50]]))
 }
 function canvas(){
  let e=current(),s=e?.state||{}
+ motion=[];effects=[]
+ el('stage').innerHTML='';el('canvas').className=''
  if(!model){el('canvas').innerHTML='<div class="blocks">请修正上方标记的参数</div>';return}
  if(!model.nodes.length){
  let q=s.q??v.p
  el('canvas').innerHTML='<div class="blocks"><code>'+[v.p,q-v.p,32-q].map((n,j)=>'<b style="color:'+['#20467e','#1667ff','#9baacc'][j]+'">'+ip(v.net).toString(2).padStart(32,'0').slice([0,v.p,q][j],[v.p,q,32][j])+'</b>').join('')+'</code><div class="bar">'+divide(v.net,v.p,q,page).rows.map(r=>'<span style="flex:1">'+r[1]+'<br>/'+q+'</span>').join('')+'</div>掩码 '+addr(mask(q))+' · '+2**(q-v.p)+' 个子网</div>';return}
  layout()
- let lines=model.links.map(([a,b])=>{
- let active=s.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to),down=s.down&&a==='R1'&&b==='R3'
- return '<line x1="'+pos[a][0]+'%" y1="'+pos[a][1]+'%" x2="'+pos[b][0]+'%" y2="'+pos[b][1]+'%" stroke="'+(down?'#db5656':active?'#3677f6':'#a9bfdb')+'" stroke-width="'+(active?4:2)+'" '+(down?'stroke-dasharray="5 8"':'')+'/>'}).join('')
- el('canvas').innerHTML='<svg>'+lines+'</svg>'+model.nodes.map(a=>'<button class="device '+(e?.from===a||e?.to===a?'hot':'')+'" style="left:'+pos[a][0]+'%;top:'+pos[a][1]+'%" onclick="inspect(\''+a+'\')">'+icon(a)+a+'</button>').join('')+(s.flood?['B','C','D','R1'].filter(h=>h!==e.to).map(h=>'<button class="copy" data-end="'+h+'" onclick="inspect(\'报文\')">✉ '+e.type+'</button>').join(''):'')+(e?'<button id="packet" data-type="'+e.type+'">✉ '+e.type+' #'+e.packet+'</button>':'<div style="position:absolute;bottom:9px;right:5px" class="tag">仿真拓扑</div>')
- for(let p of document.querySelectorAll('#packet,.copy')){p.onmouseenter=()=>{if(playing){hover=true;controls()}};p.onmouseleave=()=>{hover=false;controls()};p.onclick=()=>inspect('报文');move()}
-}
-function move(){
- let e=current();for(let p of document.querySelectorAll('#packet,.copy')){
- let [x,y]=pos[e.from],[u,z]=pos[p.dataset.end||e.to]||[x,y],pad=Math.min(.44,8/Math.max(1,Math.abs(x-u))),k=e.to ? pad+(1-2*pad)*f : 0
- p.style.left=(x+(u-x)*k)+'%';p.style.top=(e.to?y+(z-y)*k:y>50?y-28:y+28)+'%'}
+ drawScene(e,s)
 }
 const table=(cols,rows)=>'<table><thead><tr>'+cols.split(' ').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="changed">'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const words=w=>w.map(x=>hex(x)).join(' '),kv=obj=>Object.entries(obj||{}).map(([a,b])=>a+'　'+b).join('\n')
@@ -401,7 +760,7 @@ function ipv4(s){
 }
 function flipPage(d){page+=d;canvas();panel()}
 function panel(){
- let e=current(),s=e?.state||{},t='',title=['IPv4 首部 · 32 bit','子网计算','地址学习','路由决策','分片与接收缓冲区','ICMP 报文','到网络 N 的距离向量','出口队列'][scene],extra=''
+ let e=current(),s=e?.state||(scene===2?carry:{}),t='',title=['IPv4 首部 · 32 bit','子网计算','地址学习','路由决策','分片与接收缓冲区','ICMP 报文','到网络 N 的距离向量','出口队列'][scene],extra=''
  if(!model){el('data').innerHTML='请检查参数';return}
  if(!scene){t=ipv4(s);extra=btn(binary?'切换十六进制':'切换二进制','binary=!binary;panel()')}
  if(scene===1){
@@ -416,7 +775,7 @@ function panel(){
  t=table('目标前缀 掩码 出口邻居 下一跳 判断',s.rows||[])+'<p>逐跳转发 · '+(s.next?'当前最长 /'+s.best+' 经 '+s.next:'未选择')+'</p>'+table('链路 TTL 校验和 源MAC 目的MAC 定位',(s.hops||[]).map(row=>[...row.slice(0,-1),btn('查看','jump('+(row.at(-1)-1)+')')]))}
  if(scene===4){
  let parts=s.parts||[]
- t='<p>'+A+' → '+B+' · UDP · ID '+v.id+'</p><div class="bar">'+parts.map(p=>'<span style="flex:'+Math.max(1,p.n)+'" class="'+(s.buf.includes(p.no)?'ok':s.lost===p.no?'lost':'')+'">#'+p.no+' · '+p.n+' B</span>').join('')+'</div>'+table('片号 原始字节 数据B 偏移 MF 缓冲状态',parts.map(p=>[p.no,p.n?p.start+'–'+(p.start+p.n-1):'空',p.n,p.offset,p.mf,s.buf.includes(p.no)?'已到达':p.no===s.lost?'丢失':s.done===false?'已清空':p.no===s.part?'处理中':'等待']))}
+ t='<p>'+A+' → '+B+' · UDP · ID '+v.id+'</p>'+table('片号 原始字节 数据B 偏移 MF 缓冲状态',parts.map(p=>[p.no,p.n?p.start+'–'+(p.start+p.n-1):'空',p.n,p.offset,p.mf,s.done?'已交付':s.buf.includes(p.no)?'已到达':p.no===s.lost?'丢失':s.done===false?'已清空':p.no===s.part?'处理中':'等待']))}
  if(scene===5&&s.icmp){
  let [tc,cs,x,y]=s.icmp
  t=table('源 目的 类型 代码 校验和',[[s.src,s.dst,tc>>8,tc&255,hex(cs)]])+(s.ref?.length?'<p>原首部及前 8 字节'+(y?' · MTU '+y:'')+'</p><code>'+words(s.ref)+'</code>':'<p>标识 '+x+'　序号 '+y+'</p>')}
@@ -427,17 +786,17 @@ function panel(){
  el('data').innerHTML='<h2>'+title+' '+extra+'</h2>'+(t||'<p>开始后查看报文字段</p>')
 }
 function render(){
- controls();canvas();panel()
+ controls();canvas();panel();if(model)decorate()
  document.querySelectorAll('[data-link]').forEach(x=>{let e=current(),[a,b]=x.dataset.link.split('-');x.className=e?.state.down&&a==='R1'&&b==='R3'?'cut':(e?.state.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to))?'live':''})
  let e=current()
  el('action').innerHTML=e?'<b>STEP '+String(idx+1).padStart(2,'0')+'</b>'+e.action:'选择参数后，点击开始或下一步'
  el('history').innerHTML='<h2>事件记录 <span class="tag">'+(idx+1)+'</span></h2><div id="log">'+(e?model.events.slice(0,idx+1).map((a,j)=>btn('<code>'+String(j+1).padStart(2,'0')+'</code>'+a.action,'jump('+j+')',j===idx?'selected':'')).join(''):'<p>运行后可点击记录回到对应步骤。</p>')+'</div>'
  el('log').scrollTop=el('log').scrollHeight
 }
-function closeDrawer(){el('drawer').hidden=true;document.body.classList.remove('open')}
+function closeDrawer(){el('drawer').hidden=true;document.body.classList.remove('open');if(current())move()}
 function drawer(title,t){
  pause();controls();el('drawer').hidden=false;document.body.classList.add('open')
- el('drawer').innerHTML='<h2>'+title+btn('关闭 ×','closeDrawer()')+'</h2>'+t
+ el('drawer').innerHTML='<h2>'+title+btn('关闭 ×','closeDrawer()')+'</h2>'+t;move()
 }
 function inspectPacket(id){
  let a=model.events.slice(0,idx+1).flatMap(e=>e.state.batch||[]).filter(p=>p.id===id),p=a.at(-1)
@@ -445,7 +804,7 @@ function inspectPacket(id){
  if(p)drawer('数据包 #'+id,'<pre>源主机 '+a[0].from+'\n到达 '+p.in.toFixed(3)+' ms\n开始服务 '+(p.start?.toFixed(3)??'—')+'\n完成 '+(p.end?.toFixed(3)??'—')+(p.drop?'\n队列已满，丢弃':'')+'</pre>')
 }
 function inspect(a){
- let e=current(),s=e?.state||{}
+ let e=current(),s=e?.state||(scene===2?carry:{})
  if(scene===7&&a==='报文'&&s.batch?.length)return inspectPacket(e.packet)
  let t=(model.ips[a]||'')+'<p>'+(e?'步骤 '+e.id+' · '+e.action:'等待运行')+'</p>'
  if(a==='报文'){
@@ -453,6 +812,7 @@ function inspect(a){
  if(s.w)t+='<p>IPv4 首部 · 十六进制</p><pre>'+words(s.w)+'\nTTL '+(s.w[4]>>8)+' · 总长 '+s.w[1]+' B\n校验和 '+hex(s.w[5])+'</pre>'
  if(s.frame)t+='<pre>'+kv(s.frame)+'\n'+kv(s.arp)+'</pre>'
  if(s.icmp)t+='<pre>ICMP\n'+words(s.icmp)+'</pre>'
+ if(scene===4&&s.done)t+='<p>完整数据报 · ID '+v.id+' · MF 0 · 偏移 0</p>'
  if(scene===4&&s.part){let p=s.parts[s.part-1];t+='<pre>分片 #'+p.no+' · ID '+v.id+'\n偏移 '+p.offset+' · MF '+p.mf+'\n源 '+A+' → '+B+'</pre>'}
  if(scene===6&&s.metric!=null)t+='<pre>命令 2 · 版本 2 · 保留 0\n地址族 2 · 路由标记 0\n目的 172.16.0.0/16\n掩码 255.255.0.0\n下一跳 0.0.0.0 · 度量 '+s.metric+'</pre>'
  if(scene===3&&s.hops){let h=s.hops.at(-1),old=s.hops.at(-2);if(old)t+='<pre>TTL '+old[1]+' → '+h[1]+'\n校验和 '+old[2]+' → '+h[2]+'\n上一跳帧 '+old[3]+' → '+old[4]+'</pre>';t+='<pre>'+s.src+' → '+s.dst+'\n'+h[3]+' → '+h[4]+'\n'+(s.next?'最长匹配 /'+s.best+' 经 '+s.next:'等待选路')+'</pre>'}

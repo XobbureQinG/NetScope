@@ -130,8 +130,6 @@ function arp(v,emit,top){
  let port=h=>hosts.indexOf(h)+1,m=h=>mac(h==='R'?7:port(h))
  let cache=structuredClone(v.cache??{}),table={...v.table},requests=0
  function learn(a,b){cache[a]??={};cache[a][ips[b]]=m(b)}
- if(v.warm&&!v.cache){learn('A',first);if(dst==='E')learn('R','E')}
- if(v.known&&!v.table)table[m(first)]=port(first)
  let frame={},arp=null
  function send(msg,a,b='',type='ARP'){emit(msg,a,b,type,{cache,table,requests,frame,arp,flood:msg.includes('泛洪')},type==='ARP'?requests:1)}
  function packet(a,b,reply){
@@ -169,13 +167,15 @@ function transit(i,v,emit){
  let src=at==='R1'?'192.168.1.1':at==='R2'?'10.0.0.2':B
  let ref=type?[...w,...(ping?echo:[0,0,0,0])]:[],icmp=[type*256+code,0,type?0:id,type?(code===4?v.m2:0):1,...ref]
  icmp[1]=checksum(icmp)
- if(type)emit('丢弃原包 · '+(type===11?'TTL 耗尽':code===4?'DF 禁止分片':'网络不可达'),at)
+ if(type)emit('丢弃原包 · '+(type===11?'TTL 耗尽':code===4?'DF 禁止分片':'网络不可达'),at,'','IPv4',{failure:type===11?'TTL 耗尽':code===4?'需要分片':'网络不可达'})
  let back=['B','R2','R1','A'].slice(['B','R2','R1'].indexOf(at))
  let d={icmp,ref,src,dst:A,w:header(20+icmp.length*2,64,2,0,src,A,1)}
  emit('新建 ICMP '+type+'/'+code+(code===4?' · 下一跳 MTU '+v.m2:''),at,'','ICMP',d,'2')
- back.slice(1).forEach((b,j)=>emit('ICMP '+type+'/'+code+' 返回 '+b,back[j],b,'ICMP',{w:header(20+icmp.length*2,64-j,2,0,src,A,1)},'2'))}
+ back.slice(1).forEach((b,j)=>emit('ICMP '+type+'/'+code+' 返回 '+b,back[j],b,'ICMP',{w:header(20+icmp.length*2,64-j,2,0,src,A,1)},'2'))
+ emit(type?'A 收到差错通知 · '+src+' 返回 '+type+'/'+code:'A 收到 Ping 应答，往返成功','A','','ICMP',{received:true},'2')}
  if(ttl===1)return reply('R1',11,0)
  if(ping&&v.mode===3)return reply('R1',3,0)
+ if(!ping||df)emit('R1 比较总长 '+len+' B 与出口 MTU '+v.m2+' B','R1','','IPv4',{phase:'compare'})
  if(len>v.m2&&df)return reply('R1',3,4)
  if(ping){
  w=header(len,ttl-1,id,df?16384:0,A,B,1);emit('R1 转发请求','R1','R2','ICMP',{w})
@@ -186,19 +186,21 @@ function transit(i,v,emit){
  check(parts.every(p=>p.n+20<=v.m3),'m3','请提高第三段 MTU，避免 R2 再次分片')
  check(parts.length<=256,'m2','分片超过 256，请提高 MTU')
  check(parts.length===1||v.loss<=parts.length,'loss','片号超过分片数量')
- emit(parts.length===1?'长度未超出 MTU，直接转发':'R1 复制首部，切为 '+parts.length+' 片','R1','','IPv4',{parts,buf})
+ if(parts.length>1)emit('R1 按 8 字节对齐切分 '+(len-20)+' B 数据，每个非末片最多 '+parts[0].n+' B','R1','','IPv4',{phase:'cut',parts,buf},1,1900)
+ emit(parts.length===1?'长度未超出 MTU，直接转发':'R1 复制首部，切为 '+parts.length+' 片','R1','','IPv4',{parts,buf,phase:'wrap'})
  let order=parts.slice();if(v.order&&order.length>1)order.unshift(order.pop())
  for(let p of order){
  let h=t=>header(p.n+20,t,id,(df?16384:0)+p.mf*8192+p.offset)
- emit('发送 #'+p.no+' · 偏移 '+p.offset,'R1','R2','IPv4',{part:p.no,w:h(63)},p.no)
- if(parts.length>1&&p.no===v.loss){emit('第 '+p.no+' 片丢失','R2','','IPv4',{lost:p.no},p.no);continue}
+ emit('发送 #'+p.no+' · 偏移 '+p.offset,'R1','R2','IPv4',{part:p.no,w:h(63),phase:'ship',sent:order.slice(0,order.indexOf(p)+1).map(x=>x.no)},p.no)
+ if(parts.length>1&&p.no===v.loss){emit('第 '+p.no+' 片丢失','R2','','IPv4',{lost:p.no,phase:'lost'},p.no);continue}
  emit('R2 转发 #'+p.no,'R2','B','IPv4',{w:h(62)},p.no)
- buf.push(p.no);emit('B 缓冲 #'+p.no,'B','','IPv4',{buf},p.no)}
+ buf.push(p.no);emit('B 缓冲 #'+p.no,'B','','IPv4',{buf,phase:'buffer'},p.no)}
  let done=parts.some(p=>!p.mf&&buf.includes(p.no))&&parts.filter(p=>buf.includes(p.no)).reduce((n,p)=>n+p.n,0)===len-20
- emit(done?(parts.length>1?'字节完整，重组成功':'完整交付'):'重组超时，清空缓冲区','B','','IPv4',{buf:done?buf:[],done})
+ if(!done)emit('B 等待缺失的第 '+v.loss+' 片，重组计时到期','B','','IPv4',{phase:'timeout',part:null,w:null},'—')
+ emit(done?(parts.length>1?'字节完整，重组成功':'完整交付'):'重组超时，清空缓冲区','B','','IPv4',{buf:done?buf:[],done,phase:done?'joined':'empty',w:done?header(len,62,id,df?16384:0,A,B,proto):null,part:null},done?'完整':'—')
 }
 function rip(v,emit){
- let r={R1:[16,'—'],R2:[16,'—'],R3:[1,'直连']}
+ let serial=0,r={R1:[16,'—'],R2:[16,'—'],R3:[1,'直连']}
  emit('N 直连 R3，度量 1','R3','','RIP',{r,down:false})
  function rounds(down){
  for(let t=1;t<=v.limit;t++){
@@ -206,26 +208,28 @@ function rip(v,emit){
  for(let a of Object.keys(r))for(let b of Object.keys(r)){
  if(a===b||down&&a!=='R2'&&b!=='R2')continue
  let metric=r[a][1]===b?16:r[a][0],c=Math.min(16,metric+1),win=c<next[b][0]
- rows.push([a+' → '+b,r[b][0],metric,c,win?'更优':metric===16?'不可达':'保留'])
+ let poison=r[a][1]===b
+ rows.push([a+' → '+b,r[b][0],metric,c,win?'暂选':poison?'毒性逆转':metric===16?'邻居不可达':'保留'])
  if(win)next[b]=[c,a]
- emit('轮次 '+t+' · '+a+' 通告度量 '+metric,a,b,'RIP',{rows,metric,down},t,850)}
- let same=JSON.stringify(next)===JSON.stringify(r);r=next
- emit(same?'路由收敛':t===v.limit?'达到上限，尚未确认收敛':'同步应用第 '+t+' 轮更新','R2','','RIP',{r,rows,metric:null})
+ emit((down?'断链后':'初始')+'第 '+t+' 轮 · '+a+' → '+b+' 通告 '+metric+(poison?'（毒性逆转）':''),a,b,'RIP',{rows,metric,down,poison,round:t,kind:'ad',changed:[]},++serial,1500)}
+ let changed=Object.keys(r).filter(k=>r[k].join()!==next[k].join()),same=!changed.length;r=next
+ emit(same?(v.mode&&!down?'初次收敛，即将断开 R1–R3':'路由收敛，各路由保持稳定'):t===v.limit?'达到上限，尚未确认收敛':'同步更新 '+changed.join('、'),changed[0]||'','','RIP',{r,rows,metric:null,kind:same?'stable':'apply',changed})
  if(same)return true}}
- if(rounds(false)&&v.mode){r.R1=[16,'—'];emit('断开 R1–R3，撤销 R1 失效项','R1','','RIP',{r,down:true,rows:[]});rounds(true)}
+ if(rounds(false)&&v.mode){r.R1=[16,'—'];emit('断开 R1–R3，撤销 R1 失效项','R1','','RIP',{r,down:true,rows:[],kind:'break',changed:['R1']});rounds(true)}
 }
 function queue(v,emit){
  let gap=8/v.rate,service=8/v.out,arrival=0,end=Infinity,active=null,q=[],lost=0,done=0,wait=0,started=0,count=0,signal=null,cut=Infinity,rate=v.rate,batch=[]
- function flush(t){
- let last=batch.at(-1)
- emit('模拟 '+t.toFixed(2)+' ms · 等待 '+q.length+' 包 · 丢弃 '+lost,last?.from||'R1',last?.from==='R1'?'R2':'R1','FIFO',{q:q.map(x=>x.id),active:active?.id,inService:active,simTime:t,count,done,lost,avg:wait/(started||1),signal,rate,batch},last?.id,450)
+ function flush(t,kind='batch'){
+ let last=batch.at(-1),drops=batch.filter(x=>x.drop).length
+ const label=kind==='signal'?'达到 80% 阈值，R1 发出反馈':kind==='cut'?'控制周期到达，三台主机速率减半':kind==='full'?'缓冲区已满，首次丢包':'等待 '+q.length+' 包 · 本批丢弃 '+drops
+ emit(t.toFixed(2)+' ms · '+label,'R1','','FIFO',{kind,drops,q:q.map(x=>x.id),sources:q.map(x=>x.from),active:active?.id,inService:active,simTime:t,count,done,lost,avg:wait/(started||1),signal,rate,batch},last?.id??null,kind==='batch'?650:1950)
  batch=[]}
  function start(p,t){active=p;p.start=t;wait+=t-p.in;started++;end=t+service}
  while(true){
- let t=Math.min(arrival,end,cut)
+ let prevSignal=signal,prevLost=lost,t=Math.min(arrival,end,cut)
  if(t>v.ms+1e-8)break
  if(end<=t+1e-8){done++;active.end=t;batch.push({...active,from:'R1'});active=null;end=Infinity;if(q.length)start(q.shift(),t)}
- if(cut<=t+1e-8){rate/=2;gap*=2;arrival=t+2*(arrival-t);cut=Infinity}
+ if(cut<=t+1e-8){rate/=2;gap*=2;arrival=t+2*(arrival-t);cut=Infinity;flush(t,'cut')}
  if(arrival<=t+1e-8&&t<v.ms-1e-8){
  for(let from of ['A','B','C']){
  let p={id:++count,from,in:t};
@@ -235,8 +239,10 @@ function queue(v,emit){
  arrival+=gap
  }else if(arrival<=t+1e-8)arrival=Infinity
  check(count<=6000,'ms','超过 6000 包，请缩短时长或降低速率')
- if(batch.length>=12&&t<v.ms-1e-8)flush(t)}
- flush(v.ms)
+ if(signal!==prevSignal)flush(t,'signal')
+ else if(!prevLost&&lost)flush(t,'full')
+ else if(t<v.ms-1e-8&&(count<=6||batch.length>=12))flush(t)}
+ flush(v.ms,batch.length?'batch':'idle')
 }
 if(typeof module!=='undefined')module.exports={simulate,divide,checksum,sum,fragments,routes0,mask,ip,addr}
 

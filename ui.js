@@ -3,71 +3,91 @@ const $=s=>document.querySelector(s),el=id=>$('#'+id),btn=(s,fn,c='')=>'<button 
 const specs=[
 {src:['源地址',A],dst:['目的地址','192.168.1.20'],len:['数据 B',1000,0,1480],ttl:['TTL',64,1,255],id:['标识',1,0,65535],proto:['上层协议',['UDP','TCP','ICMP']],mode:['传输条件',['正常发送','传输中 TTL 翻转','传输中数据翻转','发送前 TTL 翻转']]},
 {mode:['实验模式',['等长划分','A → B 同网','A → C 跨网','A → C 错误掩码']],net:['原网络','192.168.1.0'],p:['原前缀',24,0,30],q:['目标前缀',26,0,30],num:['子网数',4,1,2**30],slide:['目标前缀滑块',26,0,30]},
-{target:['目标',['B','C','D','E'],1],off:['目标离线',false],warm:['预置 ARP',false],known:['预置 MAC',false]},
-{target:['目的主机',['B','C']],ttl:['TTL',64,1,255],len:['总长 B',1000,20,1500]},
+{target:['目标',['B','C','D','E'],1],off:['目标离线',false]},
+{target:['目的主机',['B','C']],ttl:['TTL',64,1,255]},
 {len:['总长 B',4000,20,65535],m1:['MTU 1',4500,68,65535],m2:['MTU 2',1500,68,65535],m3:['MTU 3',1500,68,65535],id:['标识',100,0,65535],df:['DF',false],order:['交付顺序',['顺序','末片优先']],loss:['丢片号 · 0 无',0,0,256]},
-{mode:['ICMP 场景',['回送请求','TTL = 1','TTL = 2','R1 无路由','DF 禁止分片']],m2:['R1 出口 MTU',1500,68,1999]},
-{mode:['拓扑预设',['正常收敛','稳定后断开 R1–R3']],limit:['轮次上限',8,1,20]},
+{mode:['ICMP 场景',['Ping 连通性测试','R1 超时（TTL 1）','R2 超时（TTL 2）','目的网络不可达','报文过大且禁止分片']],m2:['R1 出口 MTU',1500,68,1999]},
+{mode:['拓扑预设',['正常收敛','稳定后断开 R1–R3']]},
 {rate:['每台 Mbps',6,1,100],out:['出口 Mbps',10,1,100],cap:['等待容量',20,1,200],ms:['时长 ms',100,1,1000],feedback:['启用反馈',true]}]
-let scene=0,model,v,idx=-1,f=0,playing=false,hover=false,last=0,raf=0,binary=false,page=0,routes=[],carry={},host='A',pos={}
+let learned={},scene=0,model,v,idx=-1,f=0,playing=false,hover=false,last=0,raf=0,binary=false,page=0,routes=[],carry={},host='A',pos={}
 const current=()=>model?.events[idx]
 function fields(){
  $('form').innerHTML=Object.entries(specs[scene]).map(([k,[label,d,min,max]])=>{
  let select=Array.isArray(d),type=typeof d==='boolean'?'checkbox':typeof d==='string'?'text':k==='slide'?'range':'number'
  return '<label>'+label+(select?'<select id="'+k+'">'+d.map((o,j)=>'<option '+(min===j?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input id="'+k+'" type="'+type+'" '+(type==='checkbox'?d?'checked':'':'value="'+d+'"')+(max!==undefined?' min="'+min+'" max="'+max+'"':'')+'>')+'</label>'}).join('')
- if(scene===2)$('form').insertAdjacentHTML('beforeend',btn('再次发送','resend()')+btn('清空 ARP','clearOne(0)')+btn('清空 MAC','clearOne(1)'))
+ if(scene===2)$('form').insertAdjacentHTML('beforeend',btn('清空 ARP','clearOne(0)')+btn('清空 MAC','clearOne(1)'))
  if(scene===3){$('form').insertAdjacentHTML('beforeend','<div id="routes"></div>');drawRoutes()}
  if(scene===7)$('form').insertAdjacentHTML('beforeend',['正常','过载','反馈'].map((s,j)=>btn(s,'preset('+j+')')).join(''))
 }
 function preset(j){el('rate').value=j?6:2;el('feedback').checked=j===2;prepare()}
 function drawRoutes(){
- el('routes').innerHTML=routes.map((r,j)=>'<input aria-label="启用路由 '+j+'" type="checkbox" '+(r.on?'checked':'')+'><input aria-label="路由 '+j+'" type="text">'+btn('×','editRoute('+j+')')).join('')+btn('＋ 静态路由','editRoute(-1)')
- routes.forEach((r,j)=>el('routes').children[j*3+1].value=r.text)
+ el('routes').innerHTML=routes.map((r,j)=>{
+ return '<div class="route"><input type="checkbox" aria-label="启用路由 '+(j+1)+'" '+(r.on?'checked':'')+'><input type="text" aria-label="目标网络"><span>/</span><input aria-label="前缀" type="number" min="0" max="32"><select aria-label="下一跳"><option>R2</option><option>R3</option></select><code></code>'+btn('×','editRoute('+j+')')+'</div>'
+ }).join('')+btn('＋ 静态路由','editRoute(-1)')
+ routes.forEach((r,j)=>{let [net,p,hop]=r.text.split(/[ /]/),c=el('routes').children[j].children;c[1].value=net;c[3].value=p;c[4].value=hop})
 }
 function editRoute(j){if(j<0)routes.push({on:true,text:'192.168.3.0/24 R2'});else routes.splice(j,1);drawRoutes();prepare()}
 function openLab(i){
- scene=i;carry={};host='A';routes=routes0.map(text=>({text,on:true}));binary=false
+ 
+ scene=i;carry=learned;host='A';routes=routes0.map(text=>({text,on:true}));binary=false
  $('nav').innerHTML=names.map((s,j)=>btn('<b>0'+(j+1)+'</b>'+s,'openLab('+j+')',j===i?'active':'')).join('')
  $('h1').innerHTML='<b>EXP-0'+(i+1)+'</b>'+names[i];fields();prepare()
 }
+// Only a completed transmission can replace learned tables. Replay reads its own snapshots.
 function clearOne(j){
- let s=current()?.state||model?.events[0].state
- if(!s)return
- carry={cache:j?s.cache:{},table:j?{}:s.table};el(j?'known':'warm').checked=false;prepare()
+ learned={cache:j?learned.cache:{},table:j?{}:learned.table}
+ prepare()
 }
-function resend(){let s=current()?.state;if(!s){toggle();return}if(s){carry={cache:s.cache,table:s.table};prepare();toggle()}}
-$('form').oninput=e=>{
- let k=e.target.id
- if(scene===1){
- let p=+el('p').value,q=+el('q').value
- if(k==='num')q=p+Math.log2(+el('num').value)
- if(k==='slide')q=+el('slide').value
- if(k==='p'&&q<p)q=p
- if(Number.isInteger(q)&&q<=30&&q>=0){if(k!=='q'&&!(k==='p'&&!el('q').value))el('q').value=q;el('slide').value=q;if(k!=='num')el('num').value=2**(q-p)}
+function syncSubnet(k){
+ let p=el('p').valueAsNumber,q=el('q').valueAsNumber
+ if(k==='num'){
+ let n=el('num').valueAsNumber
+ if(!Number.isInteger(Math.log2(n))||p+Math.log2(n)>30)return
+ q=p+Math.log2(n);el('q').value=q
  }
- if(scene===2){if(k==='warm')delete carry.cache;if(k==='known')delete carry.table}
+ if(k==='slide'){q=+el('slide').value;el('q').value=q}
+ if(k!=='num'){
+ let valid=Number.isInteger(q)&&Number.isInteger(p)&&q>=p&&p>=0&&q<=30
+ el('num').placeholder='—';el('num').value=valid?2**(q-p):''
+ }
+ if(Number.isInteger(q))el('slide').value=q
+}
+$('form').oninput=e=>{
+ if(scene===1&&['num','q','p','slide'].includes(e.target.id))syncSubnet(e.target.id)
  prepare()
 }
 function read(){
- let obj={...carry}
+ let obj=scene===2?{...learned}:scene===3?{len:1000}:scene===6?{limit:8}:{}
+ if(scene===5)el('m2').parentElement.style.display=el('mode').selectedIndex===4?'':'none'
  for(let [k,[label,d,min,max]] of Object.entries(specs[scene])){
  let x=el(k)
+ if(scene===5&&k==='m2'&&obj.mode!==4){obj.m2=1500;continue}
  if(scene===1&&k!=='mode'){x.parentNode.hidden=!!obj.mode;x.parentNode.style.display=obj.mode?'none':'';if(obj.mode)continue}
  obj[k]=Array.isArray(d)?x.selectedIndex:typeof d==='boolean'?x.checked:typeof d==='string'?x.value.trim():x.valueAsNumber
+ if(scene===1&&k==='p')check(Number.isInteger(obj.p)&&obj.p>=0&&obj.p<=30,'p','请填写原前缀，普通局域网支持 /0 至 /30')
+ if(scene===1&&k==='q'){
+ check(Number.isInteger(obj.q),'q','请填写整数目标前缀')
+ check(obj.q>=obj.p,'q','目标前缀不能小于原前缀 /'+obj.p+'，请输入 /'+obj.p+' 至 /30')
+ check(obj.q<=30,'q','普通局域网不支持 /31 和 /32，请将目标前缀设为 /30 或更小')
+ }
+ if(scene===1&&k==='num')check(Number.isInteger(Math.log2(obj.num))&&obj.num>=1&&obj.num<=2**(30-obj.p),'num','子网数必须是 2 的整数次幂，如 1、2、4，当前最多 '+2**(30-obj.p)+' 个')
  if(max!==undefined)check(Number.isInteger(obj[k])&&obj[k]>=min&&obj[k]<=max,k,label+' 请输入 '+min+' 至 '+max+' 的整数')
  }
  if(scene===1&&!obj.mode)check(Number.isInteger(Math.log2(obj.num))&&obj.num===2**(obj.q-obj.p),'num','子网数须为 2 的幂，目标前缀须在原前缀至 /30 之间')
- if(scene===3){routes.forEach((r,j)=>{r.on=el('routes').children[j*3].checked;r.text=el('routes').children[j*3+1].value});obj.routes=routes}
+ if(scene===3){
+ routes.forEach((r,j)=>{let c=el('routes').children[j].children;r.on=c[0].checked;r.text=c[1].value.trim()+'/'+c[3].value+' '+c[4].value;c[5].textContent=c[4].value==='R2'?'10.0.0.2':'10.0.0.6'})
+ obj.routes=routes
+ }
  if(scene===4){let skip=obj.df||obj.len<=obj.m2;el('loss').disabled=skip;if(skip)el('loss').value=obj.loss=0}
  return obj
 }
 function prepare(){
- pause();closeDrawer();idx=-1;f=0;page=0;hover=false;model=null;el('err').textContent=''
+ pause();closeDrawer();idx=-1;f=0;page=0;hover=false;model=null;carry=learned;el('err').textContent=''
  document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'))
  lock(false)
  try{v=read();model=simulate(scene,v)}
  catch(e){if(!e.key)throw e;el(e.key).classList.add('bad');el('err').textContent=e.message}
- el('note').textContent=model?.note||''
+ el('note').textContent=(model?.note||'')+(scene===3?' · 固定总长 1000 B':'')
  el('logic').innerHTML=model?model.links.map(([a,b],j)=>'<span data-link="'+a+'-'+b+'">'+a+' ─ '+(scene===4?[v.m1,v.m2,v.m3][j]+' B ─ ':scene===2&&b==='S1'?'P'+(j+1)+' ─ ':'')+b+'</span>').join('')+Object.entries(model.ips).map(([a,x])=>'<span><b>'+a+'</b> '+x+'</span>').join(''):''
  render()
 }
@@ -83,7 +103,8 @@ function toggle(){
 }
 function tick(t){
  if(!playing)return
- if(!hover)f=Math.min(1,f+Math.max(0,t-last)*parseFloat(el('speed').value)/current().duration)
+ if(hover){last=t;raf=requestAnimationFrame(tick);return}
+ f=Math.min(1,f+Math.max(0,t-last)*parseFloat(el('speed').value)/current().duration)
  last=t;move()
  if(f>=1){
  if(idx===model.events.length-1){pause();controls();return}
@@ -92,39 +113,37 @@ function tick(t){
 }
 function controls(){
  let n=model?.events.length||0,done=idx===n-1&&f===1
- el('play').textContent=playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
+ if(scene===2&&done){
+ let {cache,table}=current().state
+ learned={cache,table}
+ }
+ el('again').hidden=scene!==2||!done
+ el('play').textContent=scene===2&&done?'▶ 再次发送':playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
  el('status').textContent=!model?'参数有误':hover?'悬停暂停':playing?'● 播放中':done?'已结束':idx<0?'准备就绪':'已暂停'
  el('prev').disabled=idx<0;el('next').disabled=!model||done;el('play').disabled=!model
  el('counter').textContent=(idx+1)+' / '+n;$('progress').max=n||1;$('progress').value=idx+1
  lock(idx>=0&&!done||playing)
 }
-el('play').onclick=toggle;el('prev').onclick=()=>jump(idx-1);el('next').onclick=()=>jump(idx>=0&&f<1?idx:idx+1)
-el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{carry={};prepare()}
+el('again').onclick=toggle;el('play').onclick=()=>{if(scene===2&&!playing&&idx===model.events.length-1&&f===1)prepare();toggle()};el('prev').onclick=()=>jump(idx-1);el('next').onclick=()=>jump(idx>=0&&f<1?idx:idx+1)
+el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{if(scene===2)learned={};prepare()}
 function icon(a){
  let router=a.startsWith('R'),sw=a.startsWith('S')
  return '<svg viewBox="0 0 90 70">'+(router?'<path fill="#214cac" d="M9 24v21a36 15 0 0 0 72 0V24"/><ellipse cx="45" cy="24" rx="36" ry="16" fill="#4987fa"/><path stroke="white" stroke-width="3" fill="none" d="M27 17l36 14m0-6v6h-10M27 23v-6h10m26 0L27 31m10 0H27v-6m26-8h10v6"/>':sw?'<path fill="#4886db" d="M4 31l18-15h63L69 31"/><path fill="#153c7b" d="M4 31h65v21H4z"/><path fill="#2660b6" d="M69 31l16-15v21L69 52"/><path stroke="#8cf3dc" stroke-width="7" stroke-dasharray="6 4" d="M10 41h55"/>':a==='N'?'<rect x="5" y="12" width="80" height="46" rx="16" fill="#0b957f"/><text x="45" y="40" fill="white" text-anchor="middle">LAN</text>':'<path fill="#738eb7" d="M38 49h14l3 10h11v5H24v-5h11z"/><rect x="5" y="3" width="80" height="51" rx="6" fill="#203c65"/><rect x="10" y="8" width="70" height="39" rx="2" fill="#4484fa"/><path fill="#79c7ff" d="M10 47V8h58L32 47z"/><path stroke="white" stroke-width="3" fill="none" d="M30 19l9 8-9 8m13 0h15"/>')+'</svg>'
 }
 function layout(){
- let coords=scene===2?[[12,23],[12,75],[34,23],[34,75],[52,49],[70,49],[89,49]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[14,48],[42,75],[42,23],[83,23]]:scene===7?[[10,21],[10,76],[28,48],[48,48],[68,48],[88,48]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
+ let coords=scene===2?[[9,22],[9,78],[53,19],[53,81],[31,50],[70,50],[92,50]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[12,50],[46,76],[46,23],[86,23]]:scene===7?[[9,18],[9,50],[9,82],[43,50],[66,50],[89,50]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
  pos=Object.fromEntries(model.nodes.map((a,j)=>[a,coords?.[j]||[15+70*j/(model.nodes.length-1),50]]))
 }
 function canvas(){
  let e=current(),s=e?.state||{}
+ motion=[];effects=[]
+ el('stage').innerHTML='';el('canvas').className=''
  if(!model){el('canvas').innerHTML='<div class="blocks">请修正上方标记的参数</div>';return}
  if(!model.nodes.length){
  let q=s.q??v.p
  el('canvas').innerHTML='<div class="blocks"><code>'+[v.p,q-v.p,32-q].map((n,j)=>'<b style="color:'+['#20467e','#1667ff','#9baacc'][j]+'">'+ip(v.net).toString(2).padStart(32,'0').slice([0,v.p,q][j],[v.p,q,32][j])+'</b>').join('')+'</code><div class="bar">'+divide(v.net,v.p,q,page).rows.map(r=>'<span style="flex:1">'+r[1]+'<br>/'+q+'</span>').join('')+'</div>掩码 '+addr(mask(q))+' · '+2**(q-v.p)+' 个子网</div>';return}
  layout()
- let lines=model.links.map(([a,b])=>{
- let active=s.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to),down=s.down&&a==='R1'&&b==='R3'
- return '<line x1="'+pos[a][0]+'%" y1="'+pos[a][1]+'%" x2="'+pos[b][0]+'%" y2="'+pos[b][1]+'%" stroke="'+(down?'#db5656':active?'#3677f6':'#a9bfdb')+'" stroke-width="'+(active?4:2)+'" '+(down?'stroke-dasharray="5 8"':'')+'/>'}).join('')
- el('canvas').innerHTML='<svg>'+lines+'</svg>'+model.nodes.map(a=>'<button class="device '+(e?.from===a||e?.to===a?'hot':'')+'" style="left:'+pos[a][0]+'%;top:'+pos[a][1]+'%" onclick="inspect(\''+a+'\')">'+icon(a)+a+'</button>').join('')+(s.flood?['B','C','D','R1'].filter(h=>h!==e.to).map(h=>'<button class="copy" data-end="'+h+'" onclick="inspect(\'报文\')">✉ '+e.type+'</button>').join(''):'')+(e?'<button id="packet" data-type="'+e.type+'">✉ '+e.type+' #'+e.packet+'</button>':'<div style="position:absolute;bottom:9px;right:5px" class="tag">仿真拓扑</div>')
- for(let p of document.querySelectorAll('#packet,.copy')){p.onmouseenter=()=>{if(playing){hover=true;controls()}};p.onmouseleave=()=>{hover=false;controls()};p.onclick=()=>inspect('报文');move()}
-}
-function move(){
- let e=current();for(let p of document.querySelectorAll('#packet,.copy')){
- let [x,y]=pos[e.from],[u,z]=pos[p.dataset.end||e.to]||[x,y],pad=Math.min(.44,8/Math.max(1,Math.abs(x-u))),k=e.to ? pad+(1-2*pad)*f : 0
- p.style.left=(x+(u-x)*k)+'%';p.style.top=(e.to?y+(z-y)*k:y>50?y-28:y+28)+'%'}
+ drawScene(e,s)
 }
 const table=(cols,rows)=>'<table><thead><tr>'+cols.split(' ').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="changed">'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
 const words=w=>w.map(x=>hex(x)).join(' '),kv=obj=>Object.entries(obj||{}).map(([a,b])=>a+'　'+b).join('\n')
@@ -145,7 +164,7 @@ function ipv4(s){
 }
 function flipPage(d){page+=d;canvas();panel()}
 function panel(){
- let e=current(),s=e?.state||{},t='',title=['IPv4 首部 · 32 bit','子网计算','地址学习','路由决策','分片与接收缓冲区','ICMP 报文','到网络 N 的距离向量','出口队列'][scene],extra=''
+ let e=current(),s=e?.state||(scene===2?carry:{}),t='',title=['IPv4 首部 · 32 bit','子网计算','地址学习','路由决策','分片与接收缓冲区','ICMP 报文','到网络 N 的距离向量','出口队列'][scene],extra=''
  if(!model){el('data').innerHTML='请检查参数';return}
  if(!scene){t=ipv4(s);extra=btn(binary?'切换十六进制':'切换二进制','binary=!binary;panel()')}
  if(scene===1){
@@ -160,7 +179,7 @@ function panel(){
  t=table('目标前缀 掩码 出口邻居 下一跳 判断',s.rows||[])+'<p>逐跳转发 · '+(s.next?'当前最长 /'+s.best+' 经 '+s.next:'未选择')+'</p>'+table('链路 TTL 校验和 源MAC 目的MAC 定位',(s.hops||[]).map(row=>[...row.slice(0,-1),btn('查看','jump('+(row.at(-1)-1)+')')]))}
  if(scene===4){
  let parts=s.parts||[]
- t='<p>'+A+' → '+B+' · UDP · ID '+v.id+'</p><div class="bar">'+parts.map(p=>'<span style="flex:'+Math.max(1,p.n)+'" class="'+(s.buf.includes(p.no)?'ok':s.lost===p.no?'lost':'')+'">#'+p.no+' · '+p.n+' B</span>').join('')+'</div>'+table('片号 原始字节 数据B 偏移 MF 缓冲状态',parts.map(p=>[p.no,p.n?p.start+'–'+(p.start+p.n-1):'空',p.n,p.offset,p.mf,s.buf.includes(p.no)?'已到达':p.no===s.lost?'丢失':s.done===false?'已清空':p.no===s.part?'处理中':'等待']))}
+ t='<p>'+A+' → '+B+' · UDP · ID '+v.id+'</p>'+table('片号 原始字节 数据B 偏移 MF 缓冲状态',parts.map(p=>[p.no,p.n?p.start+'–'+(p.start+p.n-1):'空',p.n,p.offset,p.mf,s.done?'已交付':s.buf.includes(p.no)?'已到达':p.no===s.lost?'丢失':s.done===false?'已清空':p.no===s.part?'处理中':'等待']))}
  if(scene===5&&s.icmp){
  let [tc,cs,x,y]=s.icmp
  t=table('源 目的 类型 代码 校验和',[[s.src,s.dst,tc>>8,tc&255,hex(cs)]])+(s.ref?.length?'<p>原首部及前 8 字节'+(y?' · MTU '+y:'')+'</p><code>'+words(s.ref)+'</code>':'<p>标识 '+x+'　序号 '+y+'</p>')}
@@ -171,17 +190,17 @@ function panel(){
  el('data').innerHTML='<h2>'+title+' '+extra+'</h2>'+(t||'<p>开始后查看报文字段</p>')
 }
 function render(){
- controls();canvas();panel()
+ controls();canvas();panel();if(model)decorate()
  document.querySelectorAll('[data-link]').forEach(x=>{let e=current(),[a,b]=x.dataset.link.split('-');x.className=e?.state.down&&a==='R1'&&b==='R3'?'cut':(e?.state.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to))?'live':''})
  let e=current()
  el('action').innerHTML=e?'<b>STEP '+String(idx+1).padStart(2,'0')+'</b>'+e.action:'选择参数后，点击开始或下一步'
  el('history').innerHTML='<h2>事件记录 <span class="tag">'+(idx+1)+'</span></h2><div id="log">'+(e?model.events.slice(0,idx+1).map((a,j)=>btn('<code>'+String(j+1).padStart(2,'0')+'</code>'+a.action,'jump('+j+')',j===idx?'selected':'')).join(''):'<p>运行后可点击记录回到对应步骤。</p>')+'</div>'
  el('log').scrollTop=el('log').scrollHeight
 }
-function closeDrawer(){el('drawer').hidden=true;document.body.classList.remove('open')}
+function closeDrawer(){el('drawer').hidden=true;document.body.classList.remove('open');if(current())move()}
 function drawer(title,t){
  pause();controls();el('drawer').hidden=false;document.body.classList.add('open')
- el('drawer').innerHTML='<h2>'+title+btn('关闭 ×','closeDrawer()')+'</h2>'+t
+ el('drawer').innerHTML='<h2>'+title+btn('关闭 ×','closeDrawer()')+'</h2>'+t;move()
 }
 function inspectPacket(id){
  let a=model.events.slice(0,idx+1).flatMap(e=>e.state.batch||[]).filter(p=>p.id===id),p=a.at(-1)
@@ -189,7 +208,7 @@ function inspectPacket(id){
  if(p)drawer('数据包 #'+id,'<pre>源主机 '+a[0].from+'\n到达 '+p.in.toFixed(3)+' ms\n开始服务 '+(p.start?.toFixed(3)??'—')+'\n完成 '+(p.end?.toFixed(3)??'—')+(p.drop?'\n队列已满，丢弃':'')+'</pre>')
 }
 function inspect(a){
- let e=current(),s=e?.state||{}
+ let e=current(),s=e?.state||(scene===2?carry:{})
  if(scene===7&&a==='报文'&&s.batch?.length)return inspectPacket(e.packet)
  let t=(model.ips[a]||'')+'<p>'+(e?'步骤 '+e.id+' · '+e.action:'等待运行')+'</p>'
  if(a==='报文'){
@@ -197,6 +216,7 @@ function inspect(a){
  if(s.w)t+='<p>IPv4 首部 · 十六进制</p><pre>'+words(s.w)+'\nTTL '+(s.w[4]>>8)+' · 总长 '+s.w[1]+' B\n校验和 '+hex(s.w[5])+'</pre>'
  if(s.frame)t+='<pre>'+kv(s.frame)+'\n'+kv(s.arp)+'</pre>'
  if(s.icmp)t+='<pre>ICMP\n'+words(s.icmp)+'</pre>'
+ if(scene===4&&s.done)t+='<p>完整数据报 · ID '+v.id+' · MF 0 · 偏移 0</p>'
  if(scene===4&&s.part){let p=s.parts[s.part-1];t+='<pre>分片 #'+p.no+' · ID '+v.id+'\n偏移 '+p.offset+' · MF '+p.mf+'\n源 '+A+' → '+B+'</pre>'}
  if(scene===6&&s.metric!=null)t+='<pre>命令 2 · 版本 2 · 保留 0\n地址族 2 · 路由标记 0\n目的 172.16.0.0/16\n掩码 255.255.0.0\n下一跳 0.0.0.0 · 度量 '+s.metric+'</pre>'
  if(scene===3&&s.hops){let h=s.hops.at(-1),old=s.hops.at(-2);if(old)t+='<pre>TTL '+old[1]+' → '+h[1]+'\n校验和 '+old[2]+' → '+h[2]+'\n上一跳帧 '+old[3]+' → '+old[4]+'</pre>';t+='<pre>'+s.src+' → '+s.dst+'\n'+h[3]+' → '+h[4]+'\n'+(s.next?'最长匹配 /'+s.best+' 经 '+s.next:'等待选路')+'</pre>'}

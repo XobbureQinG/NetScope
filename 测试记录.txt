@@ -25,6 +25,15 @@ PASS 22 FIFO 2 feedback false
 PASS 23 FIFO 6 feedback false
   arrivals, done, waiting, dropped, Mbps 132 125 6 0 9
 PASS 24 FIFO 6 feedback true
-24 tests passed
-Edge headless 1366x768 · 本地单文件自动化检查（含模拟时钟步进）
-PASS 245 ["首部和 FFFF，校验通过，交付上层","4 个地址块，每块可用 62 个地址","数据已交付 C","B 收到数据报，TTL 61","字节完整，重组成功","ICMP 0/0 返回 A","路由收敛","模拟 100.00 ms · 等待 6 包 · 丢弃 0"] PASS speed hover drawer back empty pagination warm switch route loss queue
+PASS 25 prefix /24 to /23
+PASS 26 C → D → C learning and isolated tables
+PASS 27 complete reassembly header restored
+PASS 28 missing fragment timeout
+PASS 29 ICMP errors reference an original header and reach A
+PASS 30 poison reverse, route changes and two convergence points
+PASS 31 sampled FIFO keeps first backlog and empty batch has no packet
+PASS 32 first full queue and exact feedback timing
+32 tests passed
+V1.1 Edge 浏览器本地单文件回归（node smoke.js，默认拓扑位置抽样，未穷举输入）
+1155px PASS 291 screens + ARP / subnet / routes / fragments / RIP / queue / playback / overlap audit clear
+1366px PASS 291 screens + ARP / subnet / routes / fragments / RIP / queue / playback / overlap audit clear
