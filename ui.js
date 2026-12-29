@@ -1,19 +1,5 @@
 "use strict";
 const $=s=>document.querySelector(s),el=id=>$('#'+id),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
-const glyph=d=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>'
-const labIcons=["M3 6h18v12H3zM3 10h18M8 10v8M12 14h5","M8 3h8v6H8zM12 9v4M5 16v-3h14v3M2 16h6v5H2zM16 16h6v5h-6z","M3 4h8v7H3zM13 13h8v7h-8zM14 6h5v4M10 18H5v-4","M3 7h17l-4-4M20 7l-4 4M21 17H4l4-4M4 17l4 4","M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5","M2 12h5l3-8 4 16 3-8h5","M3 10h5v5H3zM16 3h5v5h-5zM16 16h5v5h-5zM8 12l8-7M8 13l8 6M19 8v8","M3 3v17h18M6 14l5-6 4 4 6-8"].map(glyph)
-function setTheme(light){
- document.documentElement.classList.toggle('light',light)
- el('theme').innerHTML=glyph(light?'M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z':'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1')+(light?'深色':'浅色')
- el('theme').title='切换到'+(light?'深色':'浅色')+'主题'
-}
-let lightMode=false
-try{lightMode=localStorage.getItem('netscope-theme')==='light'}catch{}
-setTheme(lightMode)
-el('theme').onclick=()=>{
- setTheme(lightMode=!lightMode)
- try{localStorage.setItem('netscope-theme',lightMode?'light':'dark')}catch{}
-}
 const specs=[
 {src:['源地址',A],dst:['目的地址','192.168.1.20'],len:['数据 B',1000,0,1480],ttl:['TTL',64,1,255],id:['标识',1,0,65535],proto:['上层协议',['UDP','TCP','ICMP']],mode:['传输条件',['正常发送','传输中 TTL 翻转','传输中数据翻转','发送前 TTL 翻转']]},
 {mode:['实验模式',['等长划分','A → B 同网','A → C 跨网','A → C 错误掩码']],net:['原网络','192.168.1.0'],p:['原前缀',24,0,30],q:['目标前缀',26,0,30],num:['子网数',4,1,2**30],slide:['目标前缀滑块',26,0,30]},
@@ -44,8 +30,7 @@ function editRoute(j){if(j<0)routes.push({on:true,text:'192.168.3.0/24 R2'});els
 function openLab(i){
  
  scene=i;carry=learned;host='A';routes=routes0.map(text=>({text,on:true}));binary=false
- $('nav').innerHTML=names.map((s,j)=>btn(labIcons[j]+'<span>'+s+'</span><b>0'+(j+1)+'</b>','openLab('+j+')',j===i?'active':'')).join('')
- $('nav').querySelectorAll('button').forEach((b,j)=>{b.title=names[j];b.setAttribute('aria-label','0'+(j+1)+' '+names[j]);if(i===j)b.setAttribute('aria-current','page')})
+ $('nav').innerHTML=names.map((s,j)=>btn('<b>0'+(j+1)+'</b>'+s,'openLab('+j+')',j===i?'active':'')).join('')
  $('h1').innerHTML='<b>EXP-0'+(i+1)+'</b>'+names[i];fields();prepare()
 }
 // Only a completed transmission can replace learned tables. Replay reads its own snapshots.
@@ -134,8 +119,7 @@ function controls(){
  }
  el('again').hidden=scene!==2||!done
  el('play').textContent=scene===2&&done?'▶ 再次发送':playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
- el('status').className=!model?'invalid':hover||(!playing&&!done&&idx>=0)?'paused':''
- el('status').textContent=!model?'参数有误':hover?'悬停暂停':playing?'播放中':done?'已结束':idx<0?'准备就绪':'已暂停'
+ el('status').textContent=!model?'参数有误':hover?'悬停暂停':playing?'● 播放中':done?'已结束':idx<0?'准备就绪':'已暂停'
  el('prev').disabled=idx<0;el('next').disabled=!model||done;el('play').disabled=!model
  el('counter').textContent=(idx+1)+' / '+n;$('progress').max=n||1;$('progress').value=idx+1
  lock(idx>=0&&!done||playing)
@@ -144,14 +128,7 @@ el('again').onclick=toggle;el('play').onclick=()=>{if(scene===2&&!playing&&idx==
 el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{if(scene===2)learned={};prepare()}
 function icon(a){
  let router=a.startsWith('R'),sw=a.startsWith('S')
- const id='surface-'+a
- const shell='url(#'+id+')'
- const art=router?
- '<path d="M9 24v20a36 15 0 0 0 72 0V24" fill="#102c5e" stroke="#6398f9" stroke-width="1.5"/><path d="M10 38a36 15 0 0 0 70 0" fill="none" stroke="#3d66ad"/><ellipse cx="45" cy="24" rx="36" ry="16" fill="'+shell+'" stroke="#86ccff" stroke-width="2"/><path stroke="white" stroke-width="2.6" fill="none" d="M27 17l36 14m0-6v6h-10M27 23v-6h10m26 0L27 31m10 0H27v-6m26-8h10v6"/><path stroke="#5cfff1" stroke-width="3" stroke-dasharray="3 3" d="M44 54h14"/>':
- sw?'<g stroke="#77afff" stroke-width="1.5"><path fill="'+shell+'" d="M4 31l18-15h63L69 31Z"/><path fill="#102f58" d="M4 31h65v21H4z"/><path fill="#24468c" d="M69 31l16-15v21L69 52Z"/></g><path stroke="#62f6de" stroke-width="7" stroke-dasharray="6 4" d="M10 41h55"/>':
- a==='N'?'<rect x="5" y="12" width="80" height="46" rx="12" fill="#0b605d" stroke="#50efda" stroke-width="2"/><text x="45" y="40" fill="white" text-anchor="middle">LAN</text>':
- '<path fill="#224972" stroke="#8cc5ff" stroke-width="1.5" d="M38 49h14l3 11h10l3 4H22l3-4h10z"/><rect x="5" y="3" width="80" height="51" rx="6" fill="#0c213b" stroke="#7bdfff" stroke-width="2"/><rect x="10" y="8" width="70" height="39" rx="2" fill="'+shell+'"/><path fill="#fff" opacity=".1" d="M10 47V8h58L32 47z"/><path stroke="white" stroke-width="3" fill="none" d="M30 19l9 8-9 8m13 0h15"/><circle cx="74" cy="50.5" r="1.6" fill="#4ffedd"/>'
- return '<svg viewBox="0 0 90 70" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="1" y2="1"><stop stop-color="'+(router?'#527aff':'#009fbf')+'"/><stop offset="1" stop-color="#133479"/></linearGradient></defs>'+art+'</svg>'
+ return '<svg viewBox="0 0 90 70">'+(router?'<path fill="#214cac" d="M9 24v21a36 15 0 0 0 72 0V24"/><ellipse cx="45" cy="24" rx="36" ry="16" fill="#4987fa"/><path stroke="white" stroke-width="3" fill="none" d="M27 17l36 14m0-6v6h-10M27 23v-6h10m26 0L27 31m10 0H27v-6m26-8h10v6"/>':sw?'<path fill="#4886db" d="M4 31l18-15h63L69 31"/><path fill="#153c7b" d="M4 31h65v21H4z"/><path fill="#2660b6" d="M69 31l16-15v21L69 52"/><path stroke="#8cf3dc" stroke-width="7" stroke-dasharray="6 4" d="M10 41h55"/>':a==='N'?'<rect x="5" y="12" width="80" height="46" rx="16" fill="#0b957f"/><text x="45" y="40" fill="white" text-anchor="middle">LAN</text>':'<path fill="#738eb7" d="M38 49h14l3 10h11v5H24v-5h11z"/><rect x="5" y="3" width="80" height="51" rx="6" fill="#203c65"/><rect x="10" y="8" width="70" height="39" rx="2" fill="#4484fa"/><path fill="#79c7ff" d="M10 47V8h58L32 47z"/><path stroke="white" stroke-width="3" fill="none" d="M30 19l9 8-9 8m13 0h15"/>')+'</svg>'
 }
 function layout(){
  let coords=scene===2?[[9,22],[9,78],[53,19],[53,81],[31,50],[70,50],[92,50]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[12,50],[46,76],[46,23],[86,23]]:scene===7?[[9,18],[9,50],[9,82],[43,50],[66,50],[89,50]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
