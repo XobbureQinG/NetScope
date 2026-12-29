@@ -50,7 +50,7 @@ function drawScene(e,s){
  const links=model.links.map(([a,b])=>{
  let broken=s.down&&a==='R1'&&b==='R3',offline=off===a||off===b
  let active=s.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to)
- let c=broken?red:offline?'#a5aab2':activePath.includes(a+'-'+b)?green:active?info.color:'#afc2de'
+ let c=broken?red:offline?'#a5aab2':activePath.includes(a+'-'+b)?green:active?info.color:'var(--wire)'
  let [x,y]=pos[a],[u,z]=pos[b]
  return '<line x1="'+x+'%" y1="'+y+'%" x2="'+u+'%" y2="'+z+'%" stroke="'+c+'" stroke-width="'+(active||broken||c===green?4:2)+'" '+(broken||offline?'stroke-dasharray="6 7"':'')+'/>'
  }).join('')
@@ -244,7 +244,7 @@ function charts(){
  function plot(label,series,top,ref,c){
  let points=states.map(s=>[s.simTime/v.ms*300,66-series(s)/top*60])
  let path=points.map(([x,y])=>'H'+x+' V'+y).join(' ')
- return '<div><b>'+label+'</b><svg viewBox="0 0 300 78"><path d="M0 6H300 M0 36H300 M0 66H300" stroke="#d6e1ef"/>'+(ref?'<path d="M0 '+(66-ref/top*60)+'H300" stroke="'+orange+'" stroke-dasharray="4 4"/>':'')+'<path d="M0 '+(label.startsWith('输入')?66-v.rate*3/top*60:66)+' '+path+'" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg><p>0 → '+v.ms+' ms</p></div>'
+ return '<div><b>'+label+'</b><svg viewBox="0 0 300 78"><path d="M0 6H300 M0 36H300 M0 66H300" stroke="var(--line)"/>'+(ref?'<path d="M0 '+(66-ref/top*60)+'H300" stroke="'+orange+'" stroke-dasharray="4 4"/>':'')+'<path d="M0 '+(label.startsWith('输入')?66-v.rate*3/top*60:66)+' '+path+'" fill="none" stroke="'+c+'" stroke-width="2.5"/></svg><p>0 → '+v.ms+' ms</p></div>'
  }
  return '<div class="plots">'+plot('等待 / 容量 '+v.cap,s=>s.q.length,v.cap,Math.ceil(.8*v.cap),blue)+plot('输入 / 出口 '+v.out+' Mbps',s=>s.rate*3,Math.max(v.out,3*v.rate),v.out,green)+plot('累计丢包 '+(states.at(-1)?.lost||0),s=>s.lost,Math.max(1,states.at(-1)?.lost||0),0,red)+'</div><p>按批次采样，虚线分别表示 80% 阈值与出口容量。完成数按 R1 发出计，后续链路仅示意。</p>'
 }
@@ -269,4 +269,3 @@ function decorate(){
  if(e&&resultOf(e,s)&&(s.w||s.frame))el('stage').insertAdjacentHTML('beforeend',btn('查看报文','inspect(\'报文\')'))
 }
 window.addEventListener('resize',()=>{if(current())move()})
-

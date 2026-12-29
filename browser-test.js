@@ -22,6 +22,11 @@ function verify(){
  openLab(2);el('reset').click();finish();ok(learned.cache.A['192.168.1.30'],'C')
  set('target',2);ok(el('data').innerText.includes('192.168.1.30'),'visible');finish()
  ok(Object.keys(learned.cache.A).length===2&&Object.keys(learned.table).length===3,'D');set('target',1);finish();ok(current().state.requests===0,'hit')
+ const step=idx,cache=JSON.stringify(learned),theme=document.documentElement.className
+ el('theme').click()
+ ok(document.documentElement.className!==theme&&idx===step&&JSON.stringify(learned)===cache,'theme preserves playback and cache')
+ el('theme').click()
+ ok(document.documentElement.className===theme,'restore theme')
  el('again').click();pause();el('stop').click();clearOne(1);ok(el('data').innerText.includes('192.168.1.30')&&!Object.keys(learned.table).length,'MAC only')
  finish();ok(current().state.requests===0&&model.events.some(x=>x.state.flood),'flood');clearOne(0);ok(el('data').innerText.includes('02:00:00:00:00:01'),'arp only')
  set('off',true);finish();ok(current().state.requests===3&&$('.offline'),'off');el('reset').click()
