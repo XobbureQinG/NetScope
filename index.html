@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetScope · 网络层仿真实验室</title><link rel="stylesheet" href="style.css">
+<body><aside><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#386cff"/><path d="M8 22V10L24 22V10" fill="none" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="8" cy="22" r="2.5"/><circle cx="24" cy="10" r="2.5"/></g></svg>NetScope</div><small>网络层协议实验</small><nav></nav><footer>●　离线运行　 /　 V1.0</footer></aside>
+<main><header><h1></h1><span id="status"></span></header>
+<details open id="config"><summary>拓扑与参数 <span id="note"></span></summary><div id="logic"></div><form onsubmit="return false"></form><div id="err"></div></details>
+<section class="scene"><div id="canvas"></div><div id="action"></div>
+<div class="controls"><button id="play"></button><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button><button id="reset">↺ 重置</button><button id="stop">停止编辑</button><select aria-label="播放速度" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select><progress></progress><code id="counter"></code></div></section>
+<div class="lower"><section id="data"></section><section id="history"></section></div></main>
+<section id="drawer" hidden></section>
+<script src="engine.js"></script><script src="ui.js"></script></body></html>

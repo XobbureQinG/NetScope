@@ -1,0 +1,477 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetScope · 网络层仿真实验室</title><style>*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#182947;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;--blue:#255dec;--line:#e0e6f0;--side:218px}aside{position:fixed;inset:0 auto 0 0;background:#101e37;width:var(--side);color:#fff;padding:22px 13px;overflow:auto;display:flex;flex-direction:column}.brand,header,.controls,h2,#action{display:flex;align-items:center;gap:10px}.brand{font:bold 23px Arial;letter-spacing:-.8px;padding-left:11px}small,footer{font-size:12px;letter-spacing:1px;color:#92a6c6;margin:34px 12px 13px}footer{margin-top:auto;padding-top:20px;color:#8adac6}button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid #d4ddeb;border-radius:7px;padding:6px 11px;min-width:0}button,select,summary,input[type=checkbox]{cursor:pointer}button:hover:not(:disabled){border-color:#82a5ff;color:var(--blue);background:#f1f6ff}button:disabled{opacity:.42;cursor:default}nav button{display:flex;align-items:center;background:none;color:#c6d2e7;width:100%;font-size:13px;border:0;padding:14px 8px;text-align:left;gap:9px;margin-bottom:5px}nav b{font:12px Consolas;color:#96b1df}nav .active,#play{background:var(--blue);color:white}nav .active b{color:white}main{margin-left:var(--side);padding:18px 24px}header{justify-content:space-between;margin:0 0 15px}h1{font-size:21px;margin:0}h1 b,#status,.tag{font:600 12px 'Segoe UI';background:#e2ebff;color:#245bdf;padding:5px 9px;border-radius:5px;vertical-align:middle;margin-right:10px}#status{background:#e0f5ef;color:#087d66}section,details{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 2px 4px #26385a04;overflow:hidden}details{padding:12px 17px;margin-bottom:14px}summary,h2{font-weight:650;font-size:14px}#note,#logic,label,p{font-size:12px;color:#607493;font-weight:400}#note{margin-left:16px}#logic{margin:6px 0;color:#42649c;display:flex;flex-wrap:wrap;gap:6px 15px}form{display:flex;align-items:end;flex-wrap:wrap;gap:8px}label{display:grid;gap:4px}input,select,textarea{padding:5px 7px;font-size:13px;color:#162945}input{width:78px}input[type=text]{width:132px}input[type=checkbox]{width:18px;height:24px;accent-color:var(--blue)}#routes{display:flex;flex-wrap:wrap;align-items:center;gap:5px;width:100%}#routes input[type=text]{width:152px}#routes button{padding:3px 6px}#err{color:#c23833;font-size:13px}.bad{outline:2px solid #dc655b}
+#canvas{height:208px;position:relative;background:radial-gradient(#d9e2f1 .95px,transparent 1px) 0 0/16px 16px,#f9fbff;overflow:hidden}#canvas>svg{position:absolute;width:100%;height:100%}.device,#packet{position:absolute;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;display:grid;justify-items:center;line-height:1.2;font-weight:600}.device svg{width:78px;height:60px;filter:drop-shadow(0 5px 3px #1b3a6d1a)}.device.hot{color:var(--blue)}.device.hot svg{filter:drop-shadow(0 0 7px #79adff)}#packet{padding:6px 9px;color:white;background:#255dec;box-shadow:0 3px 10px #124ede44;font:600 12px Consolas;z-index:2;white-space:nowrap}#packet[data-type=ARP]{background:#ac5909}#packet[data-type=ICMP]{background:#8845b9}#packet[data-type=RIP]{background:#008772}
+#action{background:#eef4ff;color:#204992;padding:9px 18px;font-size:13px}#action b{font:600 12px Consolas}.controls{padding:12px 16px;flex-wrap:wrap}#play{min-width:96px;border-color:var(--blue)}progress{flex:1;min-width:50px;width:80px;accent-color:var(--blue);height:7px}code,td,.mono{font:13px/1.6 Consolas,monospace}.lower{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(264px,1fr);gap:14px;margin-top:14px}#data,#history,#drawer{padding:14px 16px;overflow:auto}h2{margin:0 0 12px;justify-content:space-between}h2 button{font-size:12px;padding:3px 8px}#log{overflow:auto;max-height:315px}#log button{display:flex;text-align:left;font-size:12px;border:0;width:100%;gap:10px;padding:8px}#log code{color:#8191aa}.selected,tr:last-child.changed,.on{background:#e6efff;color:#184dcc}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left}td,th{padding:6px 9px;border-bottom:1px solid var(--line)}th{font-size:12px;color:#536989;background:#f4f7fb}#drawer{position:fixed;right:12px;top:12px;bottom:12px;width:330px;z-index:4;box-shadow:0 8px 40px #18294726}body.open main{margin-right:340px}.bits{display:grid;grid-template-columns:repeat(32,1fr);gap:2px}.bits div{background:#f0f4fa;font-size:12px;padding:7px 0;text-align:center;border-radius:3px}.bits .on,.on{background:#dbe9ff;color:#184dcc;box-shadow:inset 0 0 0 1px #76a1ff}.bar{display:flex;gap:3px;margin:10px 0}.bar span{background:#dce9ff;color:#1f54b8;text-align:center;overflow:hidden;border-radius:4px;padding:5px 0}.bar .ok{background:#cceee5;color:#007861}.bar .lost{background:#ffdbdb;color:#b13232}.blocks{padding:30px 5%;text-align:center}.blocks .bar span{padding:20px 0}.blocks code{letter-spacing:2px;font-size:16px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 Consolas}p{margin:8px 0}.tiles{display:flex;flex-wrap:wrap;gap:6px}.tiles button{font:12px Consolas;padding:6px}body.open .lower{display:block}body.open #history{margin-top:10px}
+@media(max-width:1150px){body{--side:62px}nav button,.brand,small,footer{font-size:0;gap:0}.brand{padding:0}nav button{justify-content:center}main{padding:12px}.lower{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:900px){.lower{display:block}#history{margin-top:10px}.device svg{width:50px}.controls{gap:4px}body.open main{margin-right:0}#drawer{top:55%;width:95%}#canvas{min-width:550px}.scene{overflow:auto}}
+.copy{position:absolute;transform:translate(-50%,-50%);background:#ab5709;color:white;font:12px Consolas;padding:4px;z-index:1}#logic{gap:3px 10px}#logic [data-link]{background:#f0f5fc;padding:1px 6px;border-radius:4px}#logic .live[data-link]{color:#fff;background:#255dec}#logic .cut[data-link]{text-decoration:line-through;color:#b31a32}#packet,.copy{min-height:30px}.device:focus-visible,#packet:focus-visible{outline:3px solid #e5a43a}input:disabled,select:disabled{background:#f5f7fb}#packet:hover{color:#fff}#canvas .device:hover{background:#e6f0ff88}#data table{font-variant-numeric:tabular-nums}
+</style>
+<body><aside><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#386cff"/><path d="M8 22V10L24 22V10" fill="none" stroke="white" stroke-width="2.5"/><g fill="white"><circle cx="8" cy="22" r="2.5"/><circle cx="24" cy="10" r="2.5"/></g></svg>NetScope</div><small>网络层协议实验</small><nav></nav><footer>●　离线运行　 /　 V1.0</footer></aside>
+<main><header><h1></h1><span id="status"></span></header>
+<details open id="config"><summary>拓扑与参数 <span id="note"></span></summary><div id="logic"></div><form onsubmit="return false"></form><div id="err"></div></details>
+<section class="scene"><div id="canvas"></div><div id="action"></div>
+<div class="controls"><button id="play"></button><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button><button id="reset">↺ 重置</button><button id="stop">停止编辑</button><select aria-label="播放速度" id="speed"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option></select><progress></progress><code id="counter"></code></div></section>
+<div class="lower"><section id="data"></section><section id="history"></section></div></main>
+<section id="drawer" hidden></section>
+<script>"use strict";
+const names=['IPv4 数据报构造与校验','等长子网划分','ARP 与 MAC 自学习','逐跳转发与前缀匹配','IP 分片与重组','ICMP 差错与回送','RIPv2 路由更新','拥塞反馈']
+const hex=(x,n=4)=>x.toString(16).toUpperCase().padStart(n,'0')
+function check(ok,k,msg){if(!ok)throw Object.assign(new Error(msg),{key:k})}
+function ip(s,k='net'){
+ const a=s.split('.')
+ check(a.length===4&&a.every(x=>/^(0|[1-9]\d{0,2})$/.test(x)&&+x<256),k,'请输入有效 IPv4 地址')
+ return a.reduce((v,x)=>v*256+Number(x),0)
+}
+const addr=n=>[24,16,8,0].map(i=>n>>>i&255).join('.'),mask=n=>(2**32-2**(32-n))>>>0,network=(x,n)=>(x&mask(n))>>>0
+function sum(words){return words.reduce((a,b)=>{let x=a+b;return (x&65535)+(x>>>16)},0)}
+const checksum=w=>65535-sum(w)
+const A='192.168.1.10', B='192.168.2.20',C='192.168.3.30'
+function header(len,ttl=64,id=1,flags=0,src=A,dst=B,proto=17){
+ let w=[0x4500,len,id,flags,ttl*256+proto,0,...[ip(src),ip(dst)].flatMap(x=>[x>>>16,x&65535])]
+ w[5]=checksum(w);return w
+}
+const mac=i=>'02:00:00:00:00:'+hex(i,2)
+function divide(net,p,q,page=0){
+ let x=ip(net);check(network(x,p)===x,'net','原网络应为 '+addr(network(x,p)))
+ check(q>=p&&q<=30,'q','目标前缀须 ≥ 原前缀，普通 LAN 不支持 /31、/32')
+ let total=2**(q-p),size=2**(32-q),rows=[]
+ for(let i=page*8;i<Math.min(total,page*8+8);i++){
+ let a=x+i*size;rows.push([i+1,addr(a),addr(a+1),addr(a+size-2),addr(a+size-1)])}
+ return {total,size,rows}
+}
+function fragments(len,mtu){
+ let a=[],left=len-20,start=0
+ do{let n=left<=mtu-20?left:Math.floor((mtu-20)/8)*8
+ check(n>0||left===0,'m2','MTU 太小')
+ a.push({no:a.length+1,start,n,offset:start/8,mf:+(left>n)})
+ left-=n;start+=n}while(left)
+ return a
+}
+const routes0=['192.168.2.20/32 R3','192.168.2.0/24 R2','192.168.0.0/16 R3','0.0.0.0/0 R2']
+function parseRoute(s){
+ let m=/^(\S+)\/(\d{1,2})\s+(R[23])$/.exec(s.trim())
+ check(m&&+m[2]<=32,'routes','格式示例 192.168.2.0/24 R2，下一跳仅 R2 或 R3')
+ let x=ip(m[1],'routes'),p=+m[2]
+ check(network(x,p)===x,'routes','网络地址应为 '+addr(network(x,p)))
+ return [x,p,m[3]]
+}
+function simulate(i,v){
+ let events=[],time=0,state={},nodes=[],links=[],ips={},note=''
+ function emit(action,from,to='',type='IPv4',data={},packet='1',duration=to?2300:1350){
+ let before=state;state={...state,...structuredClone(data)}
+ events.push({id:events.length+1,time,duration,action,from,to,type,packet,task:'EXP-0'+(i+1),before,state});time+=duration}
+ function path(list){nodes=list;links=list.slice(1).map((b,j)=>[list[j],b])}
+ path(['A','R1','R2','B']);ips={A,R1:'192.168.1.1 / 10.0.0.1',R2:'10.0.0.2 / 192.168.2.1',B}
+ if(i===0){
+ let {src,dst,ttl,len,id,proto,mode}=v
+ let x=ip(src,'src'),y=ip(dst,'dst')
+ check(x%256>0&&x%256<255&&x>>>24<224&&(x>>>24)!==0&&(x>>>24)!==127,'src','请输入普通单播主机地址')
+ check(x!==y&&y%256>0&&y%256<255&&x>>>8===y>>>8,'dst','须为同一 /24 内另一台主机')
+ path(['A','B']);ips={A:src+'/24',B:dst+'/24'};note='MTU 1500 B · ARP 已建立 · 仅模拟上层协议号与数据区'
+ let t=mode===3?ttl^1:ttl
+ check(t>0,'ttl','翻转后 TTL 为 0，请增大 TTL')
+ check(mode!==2||len>0,'len','数据区为空，无法翻转数据位')
+ let w=header(len+20,t,id,0,src,dst,[17,6,1][proto]),cs=w[5];w[5]=0
+ emit('A 构造 20 B 首部，总长度 '+(len+20)+' B','A','','IPv4',{w:mode===3?w.map((x,k)=>k===4?ttl*256+(x&255):x):w,phase:'构造',word:1,byte:0})
+ if(mode===3)emit('发送前 TTL 从 '+ttl+' 改为 '+t+'，重新计算校验和','A','','IPv4',{word:4,w})
+ for(let j=0;j<10;j++)emit('校验和置零 · 累加第 '+(j+1)+' 组，回卷后为 '+hex(sum(w.slice(0,j+1))),'A','','IPv4',{word:j,phase:'发送端求和'})
+ w[5]=cs;emit('按位取反，写入校验和 '+hex(cs),'A','','IPv4',{w,word:5,phase:'封装完成'})
+ emit('A → B 发送 IPv4 数据报','A','B')
+ if(mode===1)w[4]^=256
+ if(mode===1||mode===2)emit('链路层检查后翻转'+(mode===1?' TTL 最低位':'数据区一位'),'B','','IPv4',{w,byte:+(mode===2),word:mode===1?4:-1,phase:'错误注入'})
+ for(let j=0;j<10;j++)emit('B 含校验和累加第 '+(j+1)+' 组，结果 '+hex(sum(w.slice(0,j+1))),'B','','IPv4',{word:j,phase:'接收端求和'})
+ emit('首部和 '+hex(sum(w))+(checksum(w)?'，校验失败，丢弃':'，校验通过，交付上层'),'B','','IPv4',{phase:'校验结束',word:5})
+ }
+ if(i===1){
+ if(!v.mode){
+ let d=divide(v.net,v.p,v.q)
+ nodes=[];links=[];note='网络位 '+v.p+' · 借位 '+(v.q-v.p)+' · 主机位 '+(32-v.q)
+ emit('原网络 '+v.net+'/'+v.p,'','','CIDR',{q:v.p})
+ for(let j=v.p+1;j<=v.q;j++)emit('借用 '+(j-v.p)+' 位，划分为 '+2**(j-v.p)+' 个子网','','','CIDR',{q:j})
+ emit(d.total+' 个地址块，每块可用 '+(d.size-2)+' 个地址','','','CIDR')
+ }else{
+ nodes=['A','S1','B','R1','S2','C'];links=[['A','S1'],['S1','B'],['S1','R1'],['R1','S2'],['S2','C']]
+ let dst=v.mode===1?'B':'C',p=v.mode===3?24:26
+ ips={A:A+'/'+p,B:'192.168.1.50/26',C:'192.168.1.100/26',R1:'192.168.1.1 / .65'}
+ let rows=[A,ips[dst].split('/')[0]].map(x=>[x,addr(mask(p)),addr(network(ip(x),p))])
+ let same=rows[0][2]===rows[1][2];note='缓存为空 · 代理 ARP 已禁用'
+ emit('A 使用 /'+p+' 掩码计算源网络','A','','AND',{rows:rows.slice(0,1)})
+ emit(same?'网络相同，直接查询 '+dst:'网络不同，选择网关 .1','A','','AND',{rows})
+ emit('查询 '+(same?dst:'网关')+' 的 MAC','A','S1','ARP')
+ if(v.mode===3)emit('C 位于另一广播域，ARP 超时，交付失败','A','','ARP')
+ else{let r=same?['A','S1','B']:['A','S1','R1','S2','C'];r.slice(1).forEach((b,j)=>emit(r[j]+' → '+b+' 转发数据报',r[j],b))}
+ }}
+ if(i===2)arp(v,emit,(ns,ls,ad)=>{nodes=ns;links=ls;ips=ad;note='S1 · 1–5 口依次连接 A / B / C / D / R1'})
+ if(i===3){
+ nodes=['A','R1','R2','R3','R4','B','C'];links=[['A','R1'],['R1','R2'],['R1','R3'],['R2','R4'],['R3','R4'],['R4','B'],['R4','C']]
+ ips={A,B,C,R1:'192.168.1.1 · .1 · .5',R2:'.2 · .9',R3:'.6 · .13',R4:'.10 · .14 · LAN .1'}
+ note='路由器间 10.0.0.x/30 · ARP 已建立'
+ let dest=v.target?'C':'B',dst=ips[dest],ttl=v.ttl,rows=[],hops=[],best=-1,next=''
+ let routes=v.routes.map(r=>[...parseRoute(r.text),r.on])
+ function hop(a,b){
+ let w=header(v.len,ttl,1,0,A,dst)
+ let k=links.findIndex(l=>l[0]===a&&l[1]===b)*2+1
+ hops.push([a+' → '+b,ttl,hex(w[5]),mac(k),mac(k+1),events.length+1])
+ emit(a+' → '+b+' · TTL '+ttl+'，重写链路层地址',a,b,'IPv4',{hops,w,src:A,dst})}
+ hop('A','R1')
+ for(let [x,p,n,on] of routes){
+ let hit=on&&network(ip(dst),p)===x
+ if(hit&&p>best){best=p;next=n}
+ rows.push([addr(x)+'/'+p,addr(mask(p)),n,n==='R2'?'10.0.0.2':'10.0.0.6',!on?'停用':hit?'匹配':'不匹配'])
+ emit('R1 检查 /'+p+' · '+rows.at(-1)[4],'R1','','LPM',{rows,best,next})}
+ if(!next)emit('无匹配路由，网络不可达','R1')
+ else{
+ emit('最长匹配 /'+best+'，选择 '+next,'R1')
+ let r=['R1',next,'R4',dest]
+ for(let j=0;j<3;j++){if(--ttl===0){emit('TTL 耗尽，丢弃数据报',r[j]);break}hop(r[j],r[j+1])}
+ if(ttl)emit(dest+' 收到数据报，TTL '+ttl,dest)}
+ }
+ if(i===4||i===5)transit(i,v,emit)
+ if(i===4)note='MTU（B） · '+[v.m1,v.m2,v.m3].join(' → ')+' · 仅单次分片'
+ if(i===6){
+ nodes=['R1','R2','R3','N'];links=[['R1','R2'],['R2','R3'],['R1','R3'],['R3','N']]
+ ips={R1:'10.0.0.1',R2:'10.0.0.2',R3:'10.0.0.3',N:'172.16.0.0/16'};note='同步轮次 · 毒性逆转 · 省略真实定时器'
+ rip(v,emit)}
+ if(i===7){
+ nodes=['A','B','C','R1','R2','服务器'];links=[['A','R1'],['B','R1'],['C','R1'],['R1','R2'],['R2','服务器']]
+ ips={R1:v.out+' Mbps',R2:'→ 服务端'};note='1000 B / 包 · FIFO · 同刻先完成再按 A/B/C 入队 · 简化反馈，非 TCP'
+ queue(v,emit)}
+ return {nodes,links,ips,note,events}
+}
+function arp(v,emit,top){
+ let hosts=['A','B','C','D','R1','E'],dst=['B','C','D','E'][v.target],first=dst==='E'?'R1':dst
+ let ips={A,B:'192.168.1.20',C:'192.168.1.30',D:'192.168.1.40',R1:'192.168.1.1',E:'192.168.2.10',R:'192.168.2.1'}
+ top(['A','B','C','D','S1','R1','E'],[...hosts.slice(0,5).map(h=>[h,'S1']),['R1','E']],Object.fromEntries(hosts.map(h=>[h,h==='R1'?ips.R1+' / '+ips.R:ips[h]+'/24'])))
+ let port=h=>hosts.indexOf(h)+1,m=h=>mac(h==='R'?7:port(h))
+ let cache=structuredClone(v.cache??{}),table={...v.table},requests=0
+ function learn(a,b){cache[a]??={};cache[a][ips[b]]=m(b)}
+ if(v.warm&&!v.cache){learn('A',first);if(dst==='E')learn('R','E')}
+ if(v.known&&!v.table)table[m(first)]=port(first)
+ let frame={},arp=null
+ function send(msg,a,b='',type='ARP'){emit(msg,a,b,type,{cache,table,requests,frame,arp,flood:msg.includes('泛洪')},type==='ARP'?requests:1)}
+ function packet(a,b,reply){
+ frame={EtherType:'0x0806',源:m(a),目的:reply?m(b):'FF:FF:FF:FF:FF:FF'}
+ arp={硬件类型:1,协议类型:'0x0800',硬件长度:6,协议长度:4,操作码:reply?2:1,发送IP:ips[a],发送MAC:m(a),目标IP:ips[b],目标MAC:reply?m(b):'00:00:00:00:00:00'}}
+ function resolve(a,b){
+ let left=a==='A',src=left?a:'R1'
+ if(cache[a]?.[ips[b]]){send('命中缓存 '+ips[b],src,'','IPv4');return true}
+ for(let j=1;j<=3;j++){
+ requests++;packet(a,b,false);send('第 '+j+' 次广播查询 '+ips[b],src,left?'S1':'E')
+ if(left){table[m(a)]=1;send('S1 学习 A → 1，向 2、3、4、5 口泛洪','S1',b)}
+ if(v.off&&dst===b)continue
+ learn(b,a);packet(b,a,true);send(b+' 单播应答',b,left?'S1':src)
+ if(left){table[m(b)]=port(b);send('S1 学习 '+b+' → '+port(b)+'，单播到 1 口','S1','A')}
+ learn(a,b);send(src+' 更新 ARP 缓存',src);return true}
+ send('3 次查询超时，丢弃暂存数据报',src);return false}
+ send('A 暂存发往 '+dst+' 的 IP 数据报','A','','IPv4')
+ if(!resolve('A',first))return
+ function data(a,b){arp=null;frame={EtherType:'0x0800',源:m(a),目的:m(b),源IP:A,目的IP:ips[dst]}}
+ data('A',first);send('发送正式数据帧','A','S1','IPv4');table[m('A')]=1
+ let p=table[m(first)]
+ if(p===1){send('同口过滤','S1','','IPv4');return}
+ send(p?'已知单播，转发到 '+p+' 口':'未知单播，向其余端口泛洪','S1',first,'IPv4')
+ if(dst==='E'){if(!resolve('R','E'))return;data('R','E');send('R1 更换帧头后转发','R1','E','IPv4')}
+ send(v.off?'目标离线，数据未交付':'数据已交付 '+dst,dst,'','IPv4')
+}
+function transit(i,v,emit){
+ let ping=i===5,ttl=ping?[64,1,2,64,64][v.mode]:64
+ let len=ping?(v.mode===4?2000:28):v.len,df=ping?v.mode===4:v.df,id=ping?1:v.id,proto=ping?1:17
+ let w=header(len,ttl,id,df?16384:0,A,B,proto),echo=[2048,0,id,1];echo[1]=checksum(echo)
+ let info={w,src:A,dst:B,...(ping?{icmp:echo}:{})}
+ if(!ping)check(len<=v.m1,'m1','请提高第一段 MTU，避免 A 提前分片')
+ emit(ping?'发送回送请求 8/0':'发送 '+len+' B 数据报','A','R1',ping?'ICMP':'IPv4',info)
+ function reply(at,type,code){
+ let src=at==='R1'?'192.168.1.1':at==='R2'?'10.0.0.2':B
+ let ref=type?[...w,...(ping?echo:[0,0,0,0])]:[],icmp=[type*256+code,0,type?0:id,type?(code===4?v.m2:0):1,...ref]
+ icmp[1]=checksum(icmp)
+ if(type)emit('丢弃原包 · '+(type===11?'TTL 耗尽':code===4?'DF 禁止分片':'网络不可达'),at)
+ let back=['B','R2','R1','A'].slice(['B','R2','R1'].indexOf(at))
+ let d={icmp,ref,src,dst:A,w:header(20+icmp.length*2,64,2,0,src,A,1)}
+ emit('新建 ICMP '+type+'/'+code+(code===4?' · 下一跳 MTU '+v.m2:''),at,'','ICMP',d,'2')
+ back.slice(1).forEach((b,j)=>emit('ICMP '+type+'/'+code+' 返回 '+b,back[j],b,'ICMP',{w:header(20+icmp.length*2,64-j,2,0,src,A,1)},'2'))}
+ if(ttl===1)return reply('R1',11,0)
+ if(ping&&v.mode===3)return reply('R1',3,0)
+ if(len>v.m2&&df)return reply('R1',3,4)
+ if(ping){
+ w=header(len,ttl-1,id,df?16384:0,A,B,1);emit('R1 转发请求','R1','R2','ICMP',{w})
+ if(ttl===2)return reply('R2',11,0)
+ emit('R2 转发请求','R2','B','ICMP',{w:header(len,ttl-2,id,0,A,B,1)})
+ return reply('B',0,0)}
+ let parts=fragments(len,v.m2),buf=[]
+ check(parts.every(p=>p.n+20<=v.m3),'m3','请提高第三段 MTU，避免 R2 再次分片')
+ check(parts.length<=256,'m2','分片超过 256，请提高 MTU')
+ check(parts.length===1||v.loss<=parts.length,'loss','片号超过分片数量')
+ emit(parts.length===1?'长度未超出 MTU，直接转发':'R1 复制首部，切为 '+parts.length+' 片','R1','','IPv4',{parts,buf})
+ let order=parts.slice();if(v.order&&order.length>1)order.unshift(order.pop())
+ for(let p of order){
+ let h=t=>header(p.n+20,t,id,(df?16384:0)+p.mf*8192+p.offset)
+ emit('发送 #'+p.no+' · 偏移 '+p.offset,'R1','R2','IPv4',{part:p.no,w:h(63)},p.no)
+ if(parts.length>1&&p.no===v.loss){emit('第 '+p.no+' 片丢失','R2','','IPv4',{lost:p.no},p.no);continue}
+ emit('R2 转发 #'+p.no,'R2','B','IPv4',{w:h(62)},p.no)
+ buf.push(p.no);emit('B 缓冲 #'+p.no,'B','','IPv4',{buf},p.no)}
+ let done=parts.some(p=>!p.mf&&buf.includes(p.no))&&parts.filter(p=>buf.includes(p.no)).reduce((n,p)=>n+p.n,0)===len-20
+ emit(done?(parts.length>1?'字节完整，重组成功':'完整交付'):'重组超时，清空缓冲区','B','','IPv4',{buf:done?buf:[],done})
+}
+function rip(v,emit){
+ let r={R1:[16,'—'],R2:[16,'—'],R3:[1,'直连']}
+ emit('N 直连 R3，度量 1','R3','','RIP',{r,down:false})
+ function rounds(down){
+ for(let t=1;t<=v.limit;t++){
+ let next=structuredClone(r),rows=[]
+ for(let a of Object.keys(r))for(let b of Object.keys(r)){
+ if(a===b||down&&a!=='R2'&&b!=='R2')continue
+ let metric=r[a][1]===b?16:r[a][0],c=Math.min(16,metric+1),win=c<next[b][0]
+ rows.push([a+' → '+b,r[b][0],metric,c,win?'更优':metric===16?'不可达':'保留'])
+ if(win)next[b]=[c,a]
+ emit('轮次 '+t+' · '+a+' 通告度量 '+metric,a,b,'RIP',{rows,metric,down},t,850)}
+ let same=JSON.stringify(next)===JSON.stringify(r);r=next
+ emit(same?'路由收敛':t===v.limit?'达到上限，尚未确认收敛':'同步应用第 '+t+' 轮更新','R2','','RIP',{r,rows,metric:null})
+ if(same)return true}}
+ if(rounds(false)&&v.mode){r.R1=[16,'—'];emit('断开 R1–R3，撤销 R1 失效项','R1','','RIP',{r,down:true,rows:[]});rounds(true)}
+}
+function queue(v,emit){
+ let gap=8/v.rate,service=8/v.out,arrival=0,end=Infinity,active=null,q=[],lost=0,done=0,wait=0,started=0,count=0,signal=null,cut=Infinity,rate=v.rate,batch=[]
+ function flush(t){
+ let last=batch.at(-1)
+ emit('模拟 '+t.toFixed(2)+' ms · 等待 '+q.length+' 包 · 丢弃 '+lost,last?.from||'R1',last?.from==='R1'?'R2':'R1','FIFO',{q:q.map(x=>x.id),active:active?.id,inService:active,simTime:t,count,done,lost,avg:wait/(started||1),signal,rate,batch},last?.id,450)
+ batch=[]}
+ function start(p,t){active=p;p.start=t;wait+=t-p.in;started++;end=t+service}
+ while(true){
+ let t=Math.min(arrival,end,cut)
+ if(t>v.ms+1e-8)break
+ if(end<=t+1e-8){done++;active.end=t;batch.push({...active,from:'R1'});active=null;end=Infinity;if(q.length)start(q.shift(),t)}
+ if(cut<=t+1e-8){rate/=2;gap*=2;arrival=t+2*(arrival-t);cut=Infinity}
+ if(arrival<=t+1e-8&&t<v.ms-1e-8){
+ for(let from of ['A','B','C']){
+ let p={id:++count,from,in:t};
+ if(!active)start(p,t);else if(q.length<v.cap)q.push(p);else{lost++;p.drop=true}
+ batch.push({...p})
+ if(v.feedback&&signal===null&&q.length>=Math.ceil(.8*v.cap)){signal=t;cut=(Math.floor(t/5+1e-8)+1)*5}}
+ arrival+=gap
+ }else if(arrival<=t+1e-8)arrival=Infinity
+ check(count<=6000,'ms','超过 6000 包，请缩短时长或降低速率')
+ if(batch.length>=12&&t<v.ms-1e-8)flush(t)}
+ flush(v.ms)
+}
+if(typeof module!=='undefined')module.exports={simulate,divide,checksum,sum,fragments,routes0,mask,ip,addr}
+
+</script><script>"use strict";
+const $=s=>document.querySelector(s),el=id=>$('#'+id),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>'
+const specs=[
+{src:['源地址',A],dst:['目的地址','192.168.1.20'],len:['数据 B',1000,0,1480],ttl:['TTL',64,1,255],id:['标识',1,0,65535],proto:['上层协议',['UDP','TCP','ICMP']],mode:['传输条件',['正常发送','传输中 TTL 翻转','传输中数据翻转','发送前 TTL 翻转']]},
+{mode:['实验模式',['等长划分','A → B 同网','A → C 跨网','A → C 错误掩码']],net:['原网络','192.168.1.0'],p:['原前缀',24,0,30],q:['目标前缀',26,0,30],num:['子网数',4,1,2**30],slide:['目标前缀滑块',26,0,30]},
+{target:['目标',['B','C','D','E'],1],off:['目标离线',false],warm:['预置 ARP',false],known:['预置 MAC',false]},
+{target:['目的主机',['B','C']],ttl:['TTL',64,1,255],len:['总长 B',1000,20,1500]},
+{len:['总长 B',4000,20,65535],m1:['MTU 1',4500,68,65535],m2:['MTU 2',1500,68,65535],m3:['MTU 3',1500,68,65535],id:['标识',100,0,65535],df:['DF',false],order:['交付顺序',['顺序','末片优先']],loss:['丢片号 · 0 无',0,0,256]},
+{mode:['ICMP 场景',['回送请求','TTL = 1','TTL = 2','R1 无路由','DF 禁止分片']],m2:['R1 出口 MTU',1500,68,1999]},
+{mode:['拓扑预设',['正常收敛','稳定后断开 R1–R3']],limit:['轮次上限',8,1,20]},
+{rate:['每台 Mbps',6,1,100],out:['出口 Mbps',10,1,100],cap:['等待容量',20,1,200],ms:['时长 ms',100,1,1000],feedback:['启用反馈',true]}]
+let scene=0,model,v,idx=-1,f=0,playing=false,hover=false,last=0,raf=0,binary=false,page=0,routes=[],carry={},host='A',pos={}
+const current=()=>model?.events[idx]
+function fields(){
+ $('form').innerHTML=Object.entries(specs[scene]).map(([k,[label,d,min,max]])=>{
+ let select=Array.isArray(d),type=typeof d==='boolean'?'checkbox':typeof d==='string'?'text':k==='slide'?'range':'number'
+ return '<label>'+label+(select?'<select id="'+k+'">'+d.map((o,j)=>'<option '+(min===j?'selected':'')+'>'+o+'</option>').join('')+'</select>':'<input id="'+k+'" type="'+type+'" '+(type==='checkbox'?d?'checked':'':'value="'+d+'"')+(max!==undefined?' min="'+min+'" max="'+max+'"':'')+'>')+'</label>'}).join('')
+ if(scene===2)$('form').insertAdjacentHTML('beforeend',btn('再次发送','resend()')+btn('清空 ARP','clearOne(0)')+btn('清空 MAC','clearOne(1)'))
+ if(scene===3){$('form').insertAdjacentHTML('beforeend','<div id="routes"></div>');drawRoutes()}
+ if(scene===7)$('form').insertAdjacentHTML('beforeend',['正常','过载','反馈'].map((s,j)=>btn(s,'preset('+j+')')).join(''))
+}
+function preset(j){el('rate').value=j?6:2;el('feedback').checked=j===2;prepare()}
+function drawRoutes(){
+ el('routes').innerHTML=routes.map((r,j)=>'<input aria-label="启用路由 '+j+'" type="checkbox" '+(r.on?'checked':'')+'><input aria-label="路由 '+j+'" type="text">'+btn('×','editRoute('+j+')')).join('')+btn('＋ 静态路由','editRoute(-1)')
+ routes.forEach((r,j)=>el('routes').children[j*3+1].value=r.text)
+}
+function editRoute(j){if(j<0)routes.push({on:true,text:'192.168.3.0/24 R2'});else routes.splice(j,1);drawRoutes();prepare()}
+function openLab(i){
+ scene=i;carry={};host='A';routes=routes0.map(text=>({text,on:true}));binary=false
+ $('nav').innerHTML=names.map((s,j)=>btn('<b>0'+(j+1)+'</b>'+s,'openLab('+j+')',j===i?'active':'')).join('')
+ $('h1').innerHTML='<b>EXP-0'+(i+1)+'</b>'+names[i];fields();prepare()
+}
+function clearOne(j){
+ let s=current()?.state||model?.events[0].state
+ if(!s)return
+ carry={cache:j?s.cache:{},table:j?{}:s.table};el(j?'known':'warm').checked=false;prepare()
+}
+function resend(){let s=current()?.state;if(!s){toggle();return}if(s){carry={cache:s.cache,table:s.table};prepare();toggle()}}
+$('form').oninput=e=>{
+ let k=e.target.id
+ if(scene===1){
+ let p=+el('p').value,q=+el('q').value
+ if(k==='num')q=p+Math.log2(+el('num').value)
+ if(k==='slide')q=+el('slide').value
+ if(k==='p'&&q<p)q=p
+ if(Number.isInteger(q)&&q<=30&&q>=0){if(k!=='q'&&!(k==='p'&&!el('q').value))el('q').value=q;el('slide').value=q;if(k!=='num')el('num').value=2**(q-p)}
+ }
+ if(scene===2){if(k==='warm')delete carry.cache;if(k==='known')delete carry.table}
+ prepare()
+}
+function read(){
+ let obj={...carry}
+ for(let [k,[label,d,min,max]] of Object.entries(specs[scene])){
+ let x=el(k)
+ if(scene===1&&k!=='mode'){x.parentNode.hidden=!!obj.mode;x.parentNode.style.display=obj.mode?'none':'';if(obj.mode)continue}
+ obj[k]=Array.isArray(d)?x.selectedIndex:typeof d==='boolean'?x.checked:typeof d==='string'?x.value.trim():x.valueAsNumber
+ if(max!==undefined)check(Number.isInteger(obj[k])&&obj[k]>=min&&obj[k]<=max,k,label+' 请输入 '+min+' 至 '+max+' 的整数')
+ }
+ if(scene===1&&!obj.mode)check(Number.isInteger(Math.log2(obj.num))&&obj.num===2**(obj.q-obj.p),'num','子网数须为 2 的幂，目标前缀须在原前缀至 /30 之间')
+ if(scene===3){routes.forEach((r,j)=>{r.on=el('routes').children[j*3].checked;r.text=el('routes').children[j*3+1].value});obj.routes=routes}
+ if(scene===4){let skip=obj.df||obj.len<=obj.m2;el('loss').disabled=skip;if(skip)el('loss').value=obj.loss=0}
+ return obj
+}
+function prepare(){
+ pause();closeDrawer();idx=-1;f=0;page=0;hover=false;model=null;el('err').textContent=''
+ document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'))
+ lock(false)
+ try{v=read();model=simulate(scene,v)}
+ catch(e){if(!e.key)throw e;el(e.key).classList.add('bad');el('err').textContent=e.message}
+ el('note').textContent=model?.note||''
+ el('logic').innerHTML=model?model.links.map(([a,b],j)=>'<span data-link="'+a+'-'+b+'">'+a+' ─ '+(scene===4?[v.m1,v.m2,v.m3][j]+' B ─ ':scene===2&&b==='S1'?'P'+(j+1)+' ─ ':'')+b+'</span>').join('')+Object.entries(model.ips).map(([a,x])=>'<span><b>'+a+'</b> '+x+'</span>').join(''):''
+ render()
+}
+function lock(yes){document.querySelectorAll('form input,form select,form button').forEach(x=>x.disabled=yes||x.id==='loss'&&(el('df').checked||+el('len').value<=+el('m2').value))}
+function pause(){cancelAnimationFrame(raf);playing=false;hover=false}
+function jump(j){pause();closeDrawer();idx=j;f=j<0?0:1;page=0;render()}
+function toggle(){
+ if(!model)return
+ if(playing){pause();controls();return}
+ closeDrawer()
+ if(idx<0||f>=1){idx=idx===model.events.length-1?0:idx+1;f=0;page=0;render()}
+ playing=true;last=performance.now();controls();raf=requestAnimationFrame(tick)
+}
+function tick(t){
+ if(!playing)return
+ if(!hover)f=Math.min(1,f+Math.max(0,t-last)*parseFloat(el('speed').value)/current().duration)
+ last=t;move()
+ if(f>=1){
+ if(idx===model.events.length-1){pause();controls();return}
+ idx++;f=0;page=0;render()}
+ raf=requestAnimationFrame(tick)
+}
+function controls(){
+ let n=model?.events.length||0,done=idx===n-1&&f===1
+ el('play').textContent=playing?'Ⅱ 暂停':done?'↻ 重播':idx===-1?'▶ 开始':'▶ 继续'
+ el('status').textContent=!model?'参数有误':hover?'悬停暂停':playing?'● 播放中':done?'已结束':idx<0?'准备就绪':'已暂停'
+ el('prev').disabled=idx<0;el('next').disabled=!model||done;el('play').disabled=!model
+ el('counter').textContent=(idx+1)+' / '+n;$('progress').max=n||1;$('progress').value=idx+1
+ lock(idx>=0&&!done||playing)
+}
+el('play').onclick=toggle;el('prev').onclick=()=>jump(idx-1);el('next').onclick=()=>jump(idx>=0&&f<1?idx:idx+1)
+el('stop').textContent='停止并编辑';el('stop').onclick=prepare;el('reset').onclick=()=>{carry={};prepare()}
+function icon(a){
+ let router=a.startsWith('R'),sw=a.startsWith('S')
+ return '<svg viewBox="0 0 90 70">'+(router?'<path fill="#214cac" d="M9 24v21a36 15 0 0 0 72 0V24"/><ellipse cx="45" cy="24" rx="36" ry="16" fill="#4987fa"/><path stroke="white" stroke-width="3" fill="none" d="M27 17l36 14m0-6v6h-10M27 23v-6h10m26 0L27 31m10 0H27v-6m26-8h10v6"/>':sw?'<path fill="#4886db" d="M4 31l18-15h63L69 31"/><path fill="#153c7b" d="M4 31h65v21H4z"/><path fill="#2660b6" d="M69 31l16-15v21L69 52"/><path stroke="#8cf3dc" stroke-width="7" stroke-dasharray="6 4" d="M10 41h55"/>':a==='N'?'<rect x="5" y="12" width="80" height="46" rx="16" fill="#0b957f"/><text x="45" y="40" fill="white" text-anchor="middle">LAN</text>':'<path fill="#738eb7" d="M38 49h14l3 10h11v5H24v-5h11z"/><rect x="5" y="3" width="80" height="51" rx="6" fill="#203c65"/><rect x="10" y="8" width="70" height="39" rx="2" fill="#4484fa"/><path fill="#79c7ff" d="M10 47V8h58L32 47z"/><path stroke="white" stroke-width="3" fill="none" d="M30 19l9 8-9 8m13 0h15"/>')+'</svg>'
+}
+function layout(){
+ let coords=scene===2?[[12,23],[12,75],[34,23],[34,75],[52,49],[70,49],[89,49]]:scene===3?[[8,48],[25,48],[44,23],[44,75],[63,48],[85,23],[85,75]]:scene===6?[[14,48],[42,75],[42,23],[83,23]]:scene===7?[[10,21],[10,76],[28,48],[48,48],[68,48],[88,48]]:scene===1?[[8,50],[25,50],[42,22],[57,55],[74,55],[91,55]]:null
+ pos=Object.fromEntries(model.nodes.map((a,j)=>[a,coords?.[j]||[15+70*j/(model.nodes.length-1),50]]))
+}
+function canvas(){
+ let e=current(),s=e?.state||{}
+ if(!model){el('canvas').innerHTML='<div class="blocks">请修正上方标记的参数</div>';return}
+ if(!model.nodes.length){
+ let q=s.q??v.p
+ el('canvas').innerHTML='<div class="blocks"><code>'+[v.p,q-v.p,32-q].map((n,j)=>'<b style="color:'+['#20467e','#1667ff','#9baacc'][j]+'">'+ip(v.net).toString(2).padStart(32,'0').slice([0,v.p,q][j],[v.p,q,32][j])+'</b>').join('')+'</code><div class="bar">'+divide(v.net,v.p,q,page).rows.map(r=>'<span style="flex:1">'+r[1]+'<br>/'+q+'</span>').join('')+'</div>掩码 '+addr(mask(q))+' · '+2**(q-v.p)+' 个子网</div>';return}
+ layout()
+ let lines=model.links.map(([a,b])=>{
+ let active=s.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to),down=s.down&&a==='R1'&&b==='R3'
+ return '<line x1="'+pos[a][0]+'%" y1="'+pos[a][1]+'%" x2="'+pos[b][0]+'%" y2="'+pos[b][1]+'%" stroke="'+(down?'#db5656':active?'#3677f6':'#a9bfdb')+'" stroke-width="'+(active?4:2)+'" '+(down?'stroke-dasharray="5 8"':'')+'/>'}).join('')
+ el('canvas').innerHTML='<svg>'+lines+'</svg>'+model.nodes.map(a=>'<button class="device '+(e?.from===a||e?.to===a?'hot':'')+'" style="left:'+pos[a][0]+'%;top:'+pos[a][1]+'%" onclick="inspect(\''+a+'\')">'+icon(a)+a+'</button>').join('')+(s.flood?['B','C','D','R1'].filter(h=>h!==e.to).map(h=>'<button class="copy" data-end="'+h+'" onclick="inspect(\'报文\')">✉ '+e.type+'</button>').join(''):'')+(e?'<button id="packet" data-type="'+e.type+'">✉ '+e.type+' #'+e.packet+'</button>':'<div style="position:absolute;bottom:9px;right:5px" class="tag">仿真拓扑</div>')
+ for(let p of document.querySelectorAll('#packet,.copy')){p.onmouseenter=()=>{if(playing){hover=true;controls()}};p.onmouseleave=()=>{hover=false;controls()};p.onclick=()=>inspect('报文');move()}
+}
+function move(){
+ let e=current();for(let p of document.querySelectorAll('#packet,.copy')){
+ let [x,y]=pos[e.from],[u,z]=pos[p.dataset.end||e.to]||[x,y],pad=Math.min(.44,8/Math.max(1,Math.abs(x-u))),k=e.to ? pad+(1-2*pad)*f : 0
+ p.style.left=(x+(u-x)*k)+'%';p.style.top=(e.to?y+(z-y)*k:y>50?y-28:y+28)+'%'}
+}
+const table=(cols,rows)=>'<table><thead><tr>'+cols.split(' ').map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="changed">'+r.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+const words=w=>w.map(x=>hex(x)).join(' '),kv=obj=>Object.entries(obj||{}).map(([a,b])=>a+'　'+b).join('\n')
+function ipv4(s){
+ let w=s.w||header(v.len+20,v.ttl,v.id,0,v.src,v.dst,[17,6,1][v.proto])
+ if(!s.w)w[5]=0
+ let j=s.word??-1,format=x=>binary?x.toString(2).padStart(16,'0'):hex(x)
+ let fields=[[4,'版本 4'],[4,'IHL 5'],[8,'服务 0'],[16,'总长度 '+w[1]],[16,'标识 '+w[2]],[3,'标志'],[13,'片偏移 0'],[8,'TTL '+(w[4]>>8)],[8,'协议 '+(w[4]&255)],[16,'首部校验和 '+hex(w[5])],[32,'源地址 '+v.src],[32,'目的地址 '+v.dst]]
+ let n=0
+ let html='<div class="bits">'+fields.map(([size,t])=>{let a=n;n+=size;return '<div style="grid-column:span '+size+'" class="'+(j*16<n&&(j+1)*16>a?'on':'')+'">'+t+'</div>'}).join('')+'</div>'
+ let bytes=w.map((x,i)=>'<span class="'+(i===j?'on':'')+'">'+format(x).replace(binary?/(.{8})/:/(..)/,'$1 ')+'</span>').join('　')
+ html+='<p>原始字节 · 数据首字节 '+hex(s.byte||0,2)+'</p><code>'+bytes+'</code>'
+ if(j>=0&&s.phase.includes('求和')){
+ let a=sum(w.slice(0,j)),raw=a+w[j]
+ html+='<p>第 '+(j+1)+' 组 · '+s.phase+'</p><code>'+format(a)+' + '+format(w[j])+' = '+format(raw)+'　→　'+format(raw&65535)+' + '+(raw>>>16)+' = '+format(sum(w.slice(0,j+1)))+'</code>'}
+ if(s.phase==='封装完成'||s.phase==='校验结束')html+='<p>'+s.phase+' · '+(s.phase==='封装完成'?'按位取反 '+format(65535-w[5])+' → '+format(w[5]):'反码和 '+format(sum(w)))+'</p>'
+ return html
+}
+function flipPage(d){page+=d;canvas();panel()}
+function panel(){
+ let e=current(),s=e?.state||{},t='',title=['IPv4 首部 · 32 bit','子网计算','地址学习','路由决策','分片与接收缓冲区','ICMP 报文','到网络 N 的距离向量','出口队列'][scene],extra=''
+ if(!model){el('data').innerHTML='请检查参数';return}
+ if(!scene){t=ipv4(s);extra=btn(binary?'切换十六进制':'切换二进制','binary=!binary;panel()')}
+ if(scene===1){
+ if(v.mode)t=table('地址 掩码 按位与结果',s.rows||[])+(s.rows||[]).map(r=>'<pre>'+r.map((x,k)=>['  ','& ','= '][k]+ip(x).toString(2).padStart(32,'0').match(/.{8}/g).join(' ')).join('\n')+'</pre>').join('')
+ else{let q=s.q??v.p,d=divide(v.net,v.p,q,page)
+ t=table('序号 网络 首个主机 末个主机 广播',d.rows)
+ extra='<span>'+(page?btn('上一页','flipPage(-1)'):'')+' '+(page+1)+' / '+Math.ceil(d.total/8)+' '+(page*8+8<d.total?btn('下一页','flipPage(1)'):'')+'</span>'}}
+ if(scene===2){
+ extra='ARP 请求 '+(s.requests||0)+' 次'
+ t='<div class="tiles">'+['A','B','C','D','R1','R','E'].map(h=>btn(h==='R'?'R1 右':h,'host=\''+h+'\';panel()',h===host?'on':'')).join('')+'</div><p>'+host+' · ARP 缓存</p>'+table('IP MAC',Object.entries(s.cache?.[host]||{}))+'<p>S1 · MAC 地址表</p>'+table('MAC 端口',Object.entries(s.table||{}))}
+ if(scene===3){
+ t=table('目标前缀 掩码 出口邻居 下一跳 判断',s.rows||[])+'<p>逐跳转发 · '+(s.next?'当前最长 /'+s.best+' 经 '+s.next:'未选择')+'</p>'+table('链路 TTL 校验和 源MAC 目的MAC 定位',(s.hops||[]).map(row=>[...row.slice(0,-1),btn('查看','jump('+(row.at(-1)-1)+')')]))}
+ if(scene===4){
+ let parts=s.parts||[]
+ t='<p>'+A+' → '+B+' · UDP · ID '+v.id+'</p><div class="bar">'+parts.map(p=>'<span style="flex:'+Math.max(1,p.n)+'" class="'+(s.buf.includes(p.no)?'ok':s.lost===p.no?'lost':'')+'">#'+p.no+' · '+p.n+' B</span>').join('')+'</div>'+table('片号 原始字节 数据B 偏移 MF 缓冲状态',parts.map(p=>[p.no,p.n?p.start+'–'+(p.start+p.n-1):'空',p.n,p.offset,p.mf,s.buf.includes(p.no)?'已到达':p.no===s.lost?'丢失':s.done===false?'已清空':p.no===s.part?'处理中':'等待']))}
+ if(scene===5&&s.icmp){
+ let [tc,cs,x,y]=s.icmp
+ t=table('源 目的 类型 代码 校验和',[[s.src,s.dst,tc>>8,tc&255,hex(cs)]])+(s.ref?.length?'<p>原首部及前 8 字节'+(y?' · MTU '+y:'')+'</p><code>'+words(s.ref)+'</code>':'<p>标识 '+x+'　序号 '+y+'</p>')}
+ if(scene===6)t=table('路由器 度量 下一跳',Object.entries(s.r||{}).map(([k,a])=>[k,...a]))+table('通告 旧值 通告值 候选 选择',s.rows||[])
+ if(scene===7){
+ t=table('输入Mbps 到达 完成 服务中 等待 丢弃 丢包率 平均等待ms',[[3*(s.rate??v.rate),s.count||0,s.done||0,+!!s.active,s.q?.length||0,s.lost||0,((s.lost||0)*100/(s.count||1)).toFixed(1)+'%',(s.avg||0).toFixed(3)]])
+ t+='<p>服务中 '+(s.active?btn('#'+s.active,'inspectPacket('+s.active+')'):'—')+' · 等待 '+(s.q?.length||0)+' / '+v.cap+' · '+(s.signal!=null?'反馈触发于 '+s.signal.toFixed(2)+' ms':'未触发反馈')+'</p><div class="tiles">'+(s.q||[]).map(n=>btn('#'+n,'inspectPacket('+n+')')).join('')+'</div><p>本批次到达与完成记录</p><div class="tiles">'+(s.batch||[]).map(p=>btn('#'+p.id+(p.drop?' 丢弃':p.end?' 完成':' 到达'),'inspectPacket('+p.id+')')).join('')+'</div>'}
+ el('data').innerHTML='<h2>'+title+' '+extra+'</h2>'+(t||'<p>开始后查看报文字段</p>')
+}
+function render(){
+ controls();canvas();panel()
+ document.querySelectorAll('[data-link]').forEach(x=>{let e=current(),[a,b]=x.dataset.link.split('-');x.className=e?.state.down&&a==='R1'&&b==='R3'?'cut':(e?.state.flood?b==='S1'&&a!=='A':e&&[a,b].includes(e.from)&&[a,b].includes(e.to))?'live':''})
+ let e=current()
+ el('action').innerHTML=e?'<b>STEP '+String(idx+1).padStart(2,'0')+'</b>'+e.action:'选择参数后，点击开始或下一步'
+ el('history').innerHTML='<h2>事件记录 <span class="tag">'+(idx+1)+'</span></h2><div id="log">'+(e?model.events.slice(0,idx+1).map((a,j)=>btn('<code>'+String(j+1).padStart(2,'0')+'</code>'+a.action,'jump('+j+')',j===idx?'selected':'')).join(''):'<p>运行后可点击记录回到对应步骤。</p>')+'</div>'
+ el('log').scrollTop=el('log').scrollHeight
+}
+function closeDrawer(){el('drawer').hidden=true;document.body.classList.remove('open')}
+function drawer(title,t){
+ pause();controls();el('drawer').hidden=false;document.body.classList.add('open')
+ el('drawer').innerHTML='<h2>'+title+btn('关闭 ×','closeDrawer()')+'</h2>'+t
+}
+function inspectPacket(id){
+ let a=model.events.slice(0,idx+1).flatMap(e=>e.state.batch||[]).filter(p=>p.id===id),p=a.at(-1)
+ if(current().state.active===id)p=current().state.inService
+ if(p)drawer('数据包 #'+id,'<pre>源主机 '+a[0].from+'\n到达 '+p.in.toFixed(3)+' ms\n开始服务 '+(p.start?.toFixed(3)??'—')+'\n完成 '+(p.end?.toFixed(3)??'—')+(p.drop?'\n队列已满，丢弃':'')+'</pre>')
+}
+function inspect(a){
+ let e=current(),s=e?.state||{}
+ if(scene===7&&a==='报文'&&s.batch?.length)return inspectPacket(e.packet)
+ let t=(model.ips[a]||'')+'<p>'+(e?'步骤 '+e.id+' · '+e.action:'等待运行')+'</p>'
+ if(a==='报文'){
+ t+='<pre>'+e.type+' #'+e.packet+' · EXP-0'+(scene+1)+'\n'+e.from+(e.to?' → '+e.to:'')+'</pre>'
+ if(s.w)t+='<p>IPv4 首部 · 十六进制</p><pre>'+words(s.w)+'\nTTL '+(s.w[4]>>8)+' · 总长 '+s.w[1]+' B\n校验和 '+hex(s.w[5])+'</pre>'
+ if(s.frame)t+='<pre>'+kv(s.frame)+'\n'+kv(s.arp)+'</pre>'
+ if(s.icmp)t+='<pre>ICMP\n'+words(s.icmp)+'</pre>'
+ if(scene===4&&s.part){let p=s.parts[s.part-1];t+='<pre>分片 #'+p.no+' · ID '+v.id+'\n偏移 '+p.offset+' · MF '+p.mf+'\n源 '+A+' → '+B+'</pre>'}
+ if(scene===6&&s.metric!=null)t+='<pre>命令 2 · 版本 2 · 保留 0\n地址族 2 · 路由标记 0\n目的 172.16.0.0/16\n掩码 255.255.0.0\n下一跳 0.0.0.0 · 度量 '+s.metric+'</pre>'
+ if(scene===3&&s.hops){let h=s.hops.at(-1),old=s.hops.at(-2);if(old)t+='<pre>TTL '+old[1]+' → '+h[1]+'\n校验和 '+old[2]+' → '+h[2]+'\n上一跳帧 '+old[3]+' → '+old[4]+'</pre>';t+='<pre>'+s.src+' → '+s.dst+'\n'+h[3]+' → '+h[4]+'\n'+(s.next?'最长匹配 /'+s.best+' 经 '+s.next:'等待选路')+'</pre>'}
+ }else{
+ if(!scene)t+='<pre>'+(a==='A'?(idx<0?'待构造':s.phase==='构造'||s.phase==='发送端求和'?'构造与求和':'已封装'):(e?.from==='B'?s.phase:'等待接收'))+'</pre>'
+ if(scene===2&&a!=='S1')t+='<p>MAC '+mac(['A','B','C','D','R1','E'].indexOf(a)+1)+(a==='R1'?' · 右接口 '+mac(7):'')+'</p>'
+ if(scene===2)t+='<pre>'+(a==='S1'?kv(s.table):'ARP 缓存\n'+kv(s.cache?.[a])+(a==='R1'?'\n右接口\n'+kv(s.cache?.R):''))+'</pre>'
+ if(scene===3&&a.startsWith('R')){
+ let j=Number(a[1]),nets=[[],['192.168.1.1/24','10.0.0.1/30','10.0.0.5/30'],['10.0.0.2/30','10.0.0.9/30'],['10.0.0.6/30','10.0.0.13/30'],['10.0.0.10/30','10.0.0.14/30','192.168.2.1/24','192.168.3.1/24']][j]
+ let rows=[[],routes.map(r=>r.text+(r.on?'':' 停用')),['192.168.1.0/24 → 10.0.0.1','192.168.2.0/24 → 10.0.0.10','192.168.3.0/24 → 10.0.0.10'],['192.168.1.0/24 → 10.0.0.5','192.168.2.0/24 → 10.0.0.14','192.168.3.0/24 → 10.0.0.14'],['192.168.1.0/24 → 10.0.0.9']][j]
+ let peers=[[A,'10.0.0.1'],['10.0.0.1','10.0.0.2'],['10.0.0.5','10.0.0.6'],['10.0.0.9','10.0.0.10'],['10.0.0.13','10.0.0.14'],['192.168.2.1',B],['192.168.3.1',C]]
+ t+='<pre>直连接口\n'+nets.join('\n')+'\n静态路由\n'+rows.join('\n')+'\nARP 缓存\n'+model.links.map((l,k)=>l.includes(a)?peers[k][1-l.indexOf(a)]+' '+mac(2*k+2-l.indexOf(a)):'').filter(Boolean).join('\n')+'\n转发记录\n'+(s.hops||[]).filter(h=>h[0].startsWith(a)).map(h=>h.slice(0,3).join(' ')).join('\n')+'</pre>'
+ if(j===1)t+=table('前缀 判断',(s.rows||[]).map(r=>[r[0],r[4]]))}
+ if(scene===4&&a==='B')t+='<p>已缓存片号 '+(s.buf?.join('、')||'无')+'</p>'
+ if(scene===7&&a==='R1')t+='<p>等待 '+(s.q?.length||0)+' 包，已丢弃 '+(s.lost||0)+' 包</p>'
+ if(s.r?.[a])t+='<p>度量 / 下一跳 '+s.r[a].join(' / ')+'</p>'
+ }
+ drawer(a,t)
+}
+document.onkeydown=e=>{if(e.key==='Escape')closeDrawer()}
+openLab(0)
+</script></body></html>

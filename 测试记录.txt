@@ -1,0 +1,30 @@
+PASS 1 IPv4 F295
+PASS 2 IPv4 mode 0
+PASS 3 IPv4 mode 1
+PASS 4 IPv4 mode 2
+PASS 5 IPv4 mode 3
+PASS 6 IPv4 invalid
+PASS 7 /0 pagination and /26
+PASS 8 wrong mask
+PASS 9 ARP cold/warm/remote/offline
+PASS 10 LPM 0
+PASS 11 LPM 1
+PASS 12 LPM 2
+PASS 13 LPM 3
+PASS 14 LPM 4
+PASS 15 fragments
+PASS 16 ICMP 0
+PASS 17 ICMP 1
+PASS 18 ICMP 2
+PASS 19 ICMP 3
+PASS 20 ICMP 4
+PASS 21 RIP normal and broken
+  arrivals, done, waiting, dropped, Mbps 75 75 0 0 6
+PASS 22 FIFO 2 feedback false
+  arrivals, done, waiting, dropped, Mbps 225 125 18 81 18
+PASS 23 FIFO 6 feedback false
+  arrivals, done, waiting, dropped, Mbps 132 125 6 0 9
+PASS 24 FIFO 6 feedback true
+24 tests passed
+Edge headless 1366x768 · 本地单文件自动化检查（含模拟时钟步进）
+PASS 245 ["首部和 FFFF，校验通过，交付上层","4 个地址块，每块可用 62 个地址","数据已交付 C","B 收到数据报，TTL 61","字节完整，重组成功","ICMP 0/0 返回 A","路由收敛","模拟 100.00 ms · 等待 6 包 · 丢弃 0"] PASS speed hover drawer back empty pagination warm switch route loss queue
